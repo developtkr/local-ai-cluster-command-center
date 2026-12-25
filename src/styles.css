@@ -1,0 +1,373 @@
+:root {
+  --bg-obsidian: #060911;
+  --bg-surface: #0b101b;
+  --bg-elevated: #111827;
+  --border-titanium: rgba(255, 255, 255, 0.085);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --cyan: #00e5ff;
+  --amber: #ffb020;
+  --emerald: #10f5a0;
+  --coral: #ff5a5f;
+  --violet: #b388ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  background-color: var(--bg-obsidian);
+  color: #e2e8f0;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.09) 0%, transparent 36%),
+    radial-gradient(circle at 88% 16%, rgba(16, 245, 160, 0.065) 0%, transparent 36%),
+    radial-gradient(circle at 52% 84%, rgba(179, 136, 255, 0.055) 0%, transparent 44%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #060911;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.45);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(15, 21, 34, 0.88) 0%, rgba(9, 13, 22, 0.95) 100%);
+  border: 1px solid var(--border-titanium);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-card {
+  background: rgba(13, 19, 30, 0.76);
+  border: 1px solid var(--border-titanium);
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+}
+.glass-card:hover {
+  border-color: var(--border-hover);
+  background: rgba(18, 26, 41, 0.88);
+}
+
+/* Command Dock Navigation */
+.dock-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+.dock-item:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dock-item.active {
+  color: #e0f9ff;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.16) 0%, rgba(0, 229, 255, 0.04) 100%);
+  border-color: rgba(0, 229, 255, 0.42);
+  box-shadow: 0 0 22px -10px rgba(0, 229, 255, 0.65);
+}
+.dock-item.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 999px;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff;
+}
+.dock-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  width: 24px;
+  height: 22px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #94a3b8;
+}
+.dock-item.active .dock-badge {
+  background: rgba(0, 229, 255, 0.2);
+  border-color: rgba(0, 229, 255, 0.55);
+  color: #00e5ff;
+}
+.dock-item.lab-item.active {
+  background: linear-gradient(90deg, rgba(16, 245, 160, 0.15) 0%, rgba(0, 229, 255, 0.05) 100%);
+  border-color: rgba(16, 245, 160, 0.42);
+}
+.dock-item.lab-item.active::before {
+  background: #10f5a0;
+  box-shadow: 0 0 10px #10f5a0;
+}
+.dock-item.lab-item.active .dock-badge {
+  background: rgba(16, 245, 160, 0.2);
+  border-color: rgba(16, 245, 160, 0.55);
+  color: #10f5a0;
+}
+
+/* Module Transitions */
+.module-pane {
+  display: none;
+  animation: paneReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.module-pane.active {
+  display: block;
+}
+@keyframes paneReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Baseline SVG & Cable Animations */
+@keyframes cableFlow {
+  from { stroke-dashoffset: 64; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cableFlowSlow {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes heatWave {
+  0% { transform: translate(0, 0); opacity: 0.15; }
+  50% { opacity: 0.85; }
+  100% { transform: translate(22px, -14px); opacity: 0; }
+}
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes oomPulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 1px rgba(255, 90, 95, 0.9), 0 0 12px rgba(255, 90, 95, 0.65);
+    filter: brightness(1.1);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1px rgba(255, 90, 95, 0.3), 0 0 3px rgba(255, 90, 95, 0.2);
+    filter: brightness(0.75);
+  }
+}
+@keyframes dangerFlash {
+  0%, 100% { border-color: rgba(255, 90, 95, 0.85); background: rgba(255, 90, 95, 0.16); }
+  50% { border-color: rgba(255, 90, 95, 0.25); background: rgba(255, 90, 95, 0.06); }
+}
+
+.pulse-line {
+  stroke-dasharray: 10 22;
+  animation: cableFlow 1.3s linear infinite;
+  pointer-events: none;
+}
+.pulse-line-slow {
+  stroke-dasharray: 8 16;
+  animation: cableFlowSlow 2.1s linear infinite;
+  pointer-events: none;
+}
+.led-blink { animation: ledBlink 1.2s ease-in-out infinite; }
+.led-blink-fast { animation: ledBlink 0.65s ease-in-out infinite; }
+.heat-arrow { animation: heatWave 1.6s ease-out infinite; }
+.oom-flash { animation: dangerFlash 0.9s ease-in-out infinite; }
+
+/* Interactive SVG Node & Cable Hover */
+.bp-selectable {
+  cursor: pointer;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+.bp-selectable:hover {
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.65));
+}
+.cable-group {
+  transition: opacity 0.3s ease, filter 0.3s ease;
+  cursor: pointer;
+}
+.cable-dimmed {
+  opacity: 0.12 !important;
+  filter: none !important;
+}
+.cable-highlighted {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+/* Bandwidth Highway Pipes */
+@keyframes flowFast { from { background-position: 0 0; } to { background-position: 240px 0; } }
+@keyframes flowMed { from { background-position: 0 0; } to { background-position: 120px 0; } }
+@keyframes flowSlow { from { background-position: 0 0; } to { background-position: 60px 0; } }
+
+.pipe-fast {
+  background-image: repeating-linear-gradient(90deg, rgba(0,229,255,0.12) 0px, rgba(0,229,255,0.85) 18px, rgba(0,229,255,0.12) 48px);
+  background-size: 240px 100%;
+  animation: flowFast 0.8s linear infinite;
+}
+.pipe-med {
+  background-image: repeating-linear-gradient(90deg, rgba(255,176,32,0.1) 0px, rgba(255,176,32,0.72) 10px, rgba(255,176,32,0.1) 40px);
+  background-size: 120px 100%;
+  animation: flowMed 2.9s linear infinite;
+}
+.pipe-slow {
+  background-image: repeating-linear-gradient(90deg, rgba(255,90,95,0.1) 0px, rgba(255,90,95,0.75) 8px, rgba(255,90,95,0.1) 36px);
+  background-size: 60px 100%;
+  animation: flowSlow 5.0s linear infinite;
+}
+
+/* Memory Tetris 16x16 Grid */
+.tetris-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  position: relative;
+  user-select: none;
+}
+.tetris-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  position: relative;
+}
+.tetris-cell:hover {
+  transform: scale(1.18);
+  z-index: 15;
+}
+.tetris-cell.os-reserve {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(100, 116, 139, 0.42),
+    rgba(100, 116, 139, 0.42) 3px,
+    rgba(30, 41, 59, 0.72) 3px,
+    rgba(30, 41, 59, 0.72) 6px
+  );
+  border-color: rgba(148, 163, 184, 0.35);
+}
+.tetris-cell.oom-cell {
+  animation: oomPulse 0.75s ease-in-out infinite;
+}
+.tetris-cell.kv-cell {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.22) 75%, transparent 75%, transparent);
+  background-size: 8px 8px;
+}
+
+.wired-limit-line {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  height: 2px;
+  border-top: 2px dashed #ffb020;
+  pointer-events: none;
+  z-index: 20;
+  transition: bottom 0.15s ease;
+  box-shadow: 0 0 12px rgba(255, 176, 32, 0.7);
+}
+.wired-limit-handle {
+  position: absolute;
+  right: 4px;
+  top: -13px;
+  pointer-events: auto;
+  cursor: ns-resize;
+  background: rgba(255, 176, 32, 0.95);
+  color: #060911;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(255, 176, 32, 0.8);
+  white-space: nowrap;
+}
+
+/* Custom Range Sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.12);
+  height: 6px;
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #00e5ff;
+  border: 2px solid #060911;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.75);
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"].range-amber::-webkit-slider-thumb {
+  background: #ffb020;
+  box-shadow: 0 0 10px rgba(255, 176, 32, 0.75);
+}
+input[type="range"].range-coral::-webkit-slider-thumb {
+  background: #ff5a5f;
+  box-shadow: 0 0 10px rgba(255, 90, 95, 0.75);
+}
+input[type="range"].range-emerald::-webkit-slider-thumb {
+  background: #10f5a0;
+  box-shadow: 0 0 10px rgba(16, 245, 160, 0.75);
+}
+
+/* Code viewer syntax feel */
+.code-pre {
+  font-family: 'JetBrains Mono', monospace;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.btn-cta-ink {
+  color: #040812 !important;
+  font-weight: 700;
+}
+
+#toast {
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
