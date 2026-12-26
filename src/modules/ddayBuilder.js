@@ -6,7 +6,7 @@
     m5: [
       { id: 'mlx', name: 'MLX Server (mlx-lm / mlx-vlm)', svgLabel: 'MLX Server (LM/VLM)', port: ':8080', desc: 'Apple Silicon 네이티브 초고속 추론 API', defaultOn: true },
       { id: 'llamacpp', name: 'llama.cpp Server (GGUF)', svgLabel: 'llama.cpp GGUF', port: ':8081', desc: 'GGUF 양자화 모델 병행/백업 런타임', defaultOn: false },
-      { id: 'comfyui', name: 'ComfyUI (Apple MPS)', svgLabel: 'ComfyUI (MPS)', port: ':8188', desc: 'Flux / SDXL 서브 이미지 생성 서버', defaultOn: true },
+      { id: 'comfyui', name: 'ComfyUI (FLUX.2 / Qwen-Image-2.1)', svgLabel: 'ComfyUI (MPS)', port: ':8188', desc: 'FLUX.2 · Qwen-Image-2.1 GGUF 서브 이미지 서버', defaultOn: true },
       { id: 'wired', name: 'iogpu.wired_limit_mb 영구 튜닝', svgLabel: 'wired_limit LaunchD', port: 'sysctl', desc: 'LaunchDaemon으로 부팅 시 GPU 상한 자동 해금', defaultOn: true },
       { id: 'pmset', name: 'Headless 전원 / SSH / 화면공유', svgLabel: 'Headless pmset/SSH', port: ':22', desc: 'pmset 절전 차단 + 정전 자동재시작 + WoL', defaultOn: true },
       { id: 'static10g', name: '10GbE 고정 IP (192.168.0.50)', svgLabel: '10GbE Static IP', port: '10GbE', desc: '유선 10GbE 인터페이스 고정 IPv4 바인딩', defaultOn: true },
@@ -21,7 +21,7 @@
     m4: [
       { id: 'tsClient', name: 'Tailscale Client + MagicDNS', svgLabel: 'Tailscale Client', port: 'Tailnet', desc: '외출 시 자동 암호화 터널링 (m1-gw.tailnet)', defaultOn: true },
       { id: 'ideEnv', name: 'OpenAI 호환 환경변수 & IDE 연동', svgLabel: 'IDE / OpenAI SDK', port: 'SDK', desc: 'Cursor / Claude Code / Python SDK 엔드포인트', defaultOn: true },
-      { id: 'offline', name: 'Ollama / MLX 오프라인 비상 폴백', svgLabel: 'Offline 14B Q4', port: ':11434', desc: '비행기·단절 시 24GB 자체 14B Q4 모델 구동', defaultOn: true },
+      { id: 'offline', name: 'MLX / Ollama 오프라인 비상 (Gemma-4 / Qwen3.5)', svgLabel: 'Offline MoE 4-bit', port: ':11434', desc: '비행기·단절 시 24GB 자체 Gemma-4-26B-A4B (42 tok/s)', defaultOn: true },
     ],
   };
 
@@ -158,9 +158,10 @@
       function generateScripts() {
         const wiredGB = App.state.wiredLimitGB || 224;
         const wiredMB = wiredGB * 1024;
-        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3-235B-A22B-4bit';
+        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3.5-122B-A10B-4bit';
         const m5Ip = '192.168.0.50';
         const m1Host = enabled.tsClient && enabled.tsRouter ? 'm1-gw.tailnet' : '192.168.0.10';
+        const hasCoderActive = (App.state.activeModelIds || []).includes('qwen3-coder-next');
 
         // 1. setup_m5_ultra.sh
         const m5Lines = [
@@ -265,7 +266,8 @@
             '  uv venv "$HOME/ai-stack/ComfyUI/.venv" --python 3.12',
             '  uv pip install --python "$HOME/ai-stack/ComfyUI/.venv/bin/python" torch torchvision torchaudio -r "$HOME/ai-stack/ComfyUI/requirements.txt"',
             'fi',
-            'log "ComfyUI ready (:8188). Run with: python main.py --listen 0.0.0.0 --port 8188 --force-fp16"'
+            'log "ComfyUI ready (:8188). Recommended 2026 GGUF weights: FLUX.2-dev / Qwen-Image-2.1"',
+            '# python main.py --listen 0.0.0.0 --port 8188 --highvram'
           );
         }
 
@@ -376,6 +378,16 @@
             '      api_key: "sk-local-m5u"',
             '      timeout: 180'
           );
+          if (hasCoderActive && hfModel !== 'mlx-community/Qwen3-Coder-Next-4bit') {
+            yamlLines.push(
+              '  - model_name: local-coder-fast',
+              '    litellm_params:',
+              '      model: openai/mlx-community/Qwen3-Coder-Next-4bit',
+              `      api_base: http://${m5Ip}:8082/v1`,
+              '      api_key: "sk-local-m5u"',
+              '      timeout: 120'
+            );
+          }
         }
         if (enabled.llamacpp) {
           yamlLines.push(
@@ -450,13 +462,18 @@
         }
         if (enabled.offline) {
           m4Lines.push(
-            '# 3. Offline / Airplane Emergency Fallback (M4 24GB Local 14B Q4)',
-            'if ! command -v ollama >/dev/null 2>&1; then',
-            '  brew install ollama',
-            'fi',
+            '# 3. Offline / Airplane Emergency Fallback (M4 24GB — 2026 MoE 4-bit @ 40+ tok/s)',
+            '# Option A: MLX Native (Recommended — fastest on M4 120 GB/s)',
+            'command -v uv >/dev/null 2>&1 || brew install uv',
+            'uv tool install mlx-lm || true',
+            '# Start offline server with Gemma-4-26B-A4B (16GB, ~42 tok/s) or Qwen3.5-35B-A3B (19GB, ~48 tok/s):',
+            '# mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit --port 11434',
+            '',
+            '# Option B: Ollama Fallback',
+            'command -v ollama >/dev/null 2>&1 || brew install ollama',
             'brew services start ollama',
-            'ollama pull qwen2.5-coder:14b-instruct-q4_K_M',
-            'echo "[M4] Offline fallback ready at http://127.0.0.1:11434/v1 (~21 tok/s)"'
+            'ollama pull qwen3.5:9b',
+            'echo "[M4] Offline fallback ready at http://127.0.0.1:11434/v1"'
           );
         }
 

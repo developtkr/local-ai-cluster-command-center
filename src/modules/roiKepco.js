@@ -4,13 +4,13 @@
 (function (App) {
   const API_PRESETS = {
     flagship: {
-      label: '플래그십 API (Opus / GPT-Pro / Gemini Pro)',
+      label: '플래그십 API (Claude Opus 4.6 / GPT-5 / Gemini Pro)',
       inUsd: 5.0,
       outUsd: 25.0,
       imgUsd: 0.045,
     },
     mid: {
-      label: '미들티어 API (Sonnet / GPT-4o급)',
+      label: '미들티어 API (Claude Sonnet 4.6 / GPT-5-Mini급)',
       inUsd: 3.0,
       outUsd: 15.0,
       imgUsd: 0.03,

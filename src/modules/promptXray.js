@@ -41,7 +41,7 @@
       prefillMissMs: 880,
       prefillHitMs: 120,
       imageMs: 3400,
-      desc: 'M5U에서 대형 LLM 프롬프트 생성 후 동일 메모리 상주 Flux(ComfyUI)로 1024px 렌더링',
+      desc: 'M5U에서 2026 LLM 프롬프트 생성 후 동일 메모리 상주 FLUX.2 / Qwen-Image-2.1로 1024px 렌더링',
     },
   };
 
@@ -100,7 +100,7 @@
               <div class="space-y-1.5">
                 <div class="flex justify-between font-mono text-[10px] text-slate-400 uppercase">
                   <span>애니메이션 배속</span>
-                  <span id="xr-synced-tps" class="text-cyan-300 tabular-nums">M5U 연동: ${App.state.estimatedTps} tok/s</span>
+                  <span id="xr-synced-tps" class="text-cyan-300 tabular-nums truncate">연동: ${App.state.primaryModelName.split(' ')[0]} · ${App.state.estimatedTps} tok/s</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5">
                   <button data-xr-spd="0.6" class="xr-spd-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 cursor-pointer">0.6× 정밀</button>
@@ -175,7 +175,7 @@
           { id: 'decode', label: `M5U Token Decode (${sc.outputTok} tok @ ${tps.toFixed(1)} tok/s)`, ms: decodeMs, visualMs: Math.max(550, decodeMs * 0.35), color: '#00e5ff', nodeFrom: 3, nodeTo: 0 },
         ];
         if (imgMs > 0) {
-          stages.push({ id: 'img', label: 'M5U Sub Image Gen (ComfyUI Flux 1024px)', ms: imgMs, visualMs: imgMs * 0.45, color: '#b388ff', nodeFrom: 3, nodeTo: 3 });
+          stages.push({ id: 'img', label: 'M5U Sub Image Gen (FLUX.2 / Qwen-Image-2.1)', ms: imgMs, visualMs: imgMs * 0.45, color: '#b388ff', nodeFrom: 3, nodeTo: 3 });
         }
 
         let accMs = 0;
@@ -638,9 +638,9 @@
       container.querySelector('#xr-send-btn').addEventListener('click', () => startSimulation('single'));
       container.querySelector('#xr-race-btn').addEventListener('click', () => startSimulation('race'));
 
-      App.on('memory:update', ({ estimatedTps }) => {
+      App.on('memory:update', ({ estimatedTps, primaryModelName }) => {
         const el = container.querySelector('#xr-synced-tps');
-        if (el) el.textContent = `M5U 연동: ${estimatedTps} tok/s`;
+        if (el) el.textContent = `연동: ${(primaryModelName || 'Qwen3.5').split(' ')[0]} · ${estimatedTps} tok/s`;
       });
 
       // Initial preview waterfall & idle canvas

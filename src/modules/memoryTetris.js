@@ -1,5 +1,5 @@
 // ============================================================================
-// MODULE A: 256GB UNIFIED MEMORY 'TETRIS' SIMULATOR (Upgrades Baseline Mem Lab)
+// MODULE A: 256GB UNIFIED MEMORY 'TETRIS' SIMULATOR (2026 Edition)
 // ============================================================================
 (function (App) {
   const TOTAL_GB = 256;
@@ -11,109 +11,10 @@
     q4: { label: 'Q4', mult: 0.28, badge: '초장문 특화 · 72% 절감' },
   };
 
-  const defaultCatalog = [
-    {
-      id: 'deepseek-r1',
-      name: 'DeepSeek-V3/R1급 MoE (Q4)',
-      short: 'DeepSeek MoE',
-      hfId: 'mlx-community/DeepSeek-R1-0528-3bit',
-      gb: 168,
-      activeGb: 22,
-      kvPer1kFp16: 0.24,
-      type: 'llm',
-      color: '#00e5ff',
-      desc: '671B MoE (활성 ~37B) · 최강 추론 플래그십',
-    },
-    {
-      id: 'qwen3-235b',
-      name: 'Qwen3-235B-A22B (MoE Q4)',
-      short: 'Qwen3-235B',
-      hfId: 'mlx-community/Qwen3-235B-A22B-4bit',
-      gb: 132,
-      activeGb: 14,
-      kvPer1kFp16: 0.22,
-      type: 'llm',
-      color: '#22d3ee',
-      desc: '235B MoE (활성 22B) · 코딩·에이전트 스위트스팟',
-    },
-    {
-      id: 'dense-70b-q4',
-      name: 'Dense 70B (Q4_K_M / MLX-4bit)',
-      short: '70B Q4',
-      hfId: 'mlx-community/Llama-3.3-70B-Instruct-4bit',
-      gb: 42,
-      activeGb: 42,
-      kvPer1kFp16: 0.32,
-      type: 'llm',
-      color: '#38bdf8',
-      desc: '고속 Dense 70B · 낮은 메모리 점유',
-    },
-    {
-      id: 'dense-70b-q8',
-      name: 'Dense 70B (Q8 High-Bit)',
-      short: '70B Q8',
-      hfId: 'mlx-community/Llama-3.3-70B-Instruct-8bit',
-      gb: 76,
-      activeGb: 76,
-      kvPer1kFp16: 0.32,
-      type: 'llm',
-      color: '#60a5fa',
-      desc: '무손실급 8-bit Dense 70B · 정밀 문장 생성',
-    },
-    {
-      id: 'vlm-72b',
-      name: 'Qwen2.5-VL 72B (VLM Q4)',
-      short: 'VLM 72B',
-      hfId: 'mlx-community/Qwen2.5-VL-72B-Instruct-4bit',
-      gb: 46,
-      activeGb: 46,
-      kvPer1kFp16: 0.34,
-      type: 'vlm',
-      color: '#818cf8',
-      desc: '비전-언어 멀티모달 · UI/문서/차트 분석',
-    },
-    {
-      id: 'flux-controlnet',
-      name: 'Flux.1 Dev + ControlNet',
-      short: 'Flux+CN',
-      hfId: 'ComfyUI/flux1-dev',
-      gb: 24,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'image',
-      color: '#b388ff',
-      desc: '서브 이미지 생성 상주 파이프라인 (ComfyUI MPS)',
-    },
-    {
-      id: 'sdxl-turbo',
-      name: 'SDXL + IP-Adapter + LoRA',
-      short: 'SDXL Pipe',
-      hfId: 'ComfyUI/sdxl-base',
-      gb: 16,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'image',
-      color: '#c084fc',
-      desc: '초고속 서브 이미지 생성 (경량 상주)',
-    },
-    {
-      id: 'embed-rerank',
-      name: 'BGE-M3 Embed + Reranker',
-      short: 'Embed/Rerank',
-      hfId: 'BAAI/bge-m3',
-      gb: 4,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'util',
-      color: '#10f5a0',
-      desc: '로컬 RAG 임베딩 & 리랭킹 상시 서비스',
-    },
-  ];
-
   App.modules['memory-tetris'] = {
     render(container) {
-      let catalog = [...defaultCatalog];
-      let activeIds = ['qwen3-235b', 'flux-controlnet', 'embed-rerank'];
+      let catalog = [...App.MODEL_CATALOG];
+      let activeIds = [...(App.state.activeModelIds || ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'])];
       let wiredLimitGB = App.state.wiredLimitGB || 224;
       let osReserveGB = App.state.osReserveGB || 18;
       let contextIdx = 2; // 32K
@@ -121,27 +22,28 @@
 
       container.innerHTML = `
         <div class="space-y-6">
-          <!-- Header & Presets -->
+          <!-- Header & 2026 Squad Presets -->
           <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
             <div>
-              <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE A // 256GB Unified Memory Tetris Lab</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE A // 256GB Unified Memory Tetris Lab</span>
+                <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 font-mono text-[10px] font-bold text-cyan-300">2026 MODEL LINEUP</span>
+              </div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">256GB 통합 메모리 '테트리스' 시뮬레이터</h2>
-              <p class="text-sm text-slate-400 mt-1">1셀 = 1GB 정밀 매트릭스 위에 모델을 배치(클릭 또는 드래그)하고 컨텍스트·KV 정밀도·<code class="text-amber-300">wired_limit</code> 한계선을 실시간 테스트하세요.</p>
+              <p class="text-sm text-slate-400 mt-1">1셀 = 1GB 정밀 매트릭스 위에 2026 최신 MoE·VLM·이미지 모델을 배치하고 컨텍스트·KV 정밀도·<code class="text-amber-300">wired_limit</code> 한계선을 실시간 테스트하세요.</p>
             </div>
 
-            <div class="flex flex-wrap gap-2">
-              <button data-mt-preset="coding-flux" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-cyan-500/20 border-cyan-400/50 text-cyan-200 hover:bg-cyan-500/30 transition cursor-pointer">
-                ⚡ 코딩 에이전트 + 서브 Flux
-              </button>
-              <button data-mt-preset="moe-max" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 transition cursor-pointer">
-                🧠 초대형 MoE 풀파워
-              </button>
-              <button data-mt-preset="multi-vlm" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 transition cursor-pointer">
-                👁️ 멀티 에이전트 + VLM
-              </button>
-              <button data-mt-preset="oom-stress" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-red-500/15 border-red-400/40 text-red-300 hover:bg-red-500/25 transition cursor-pointer">
-                💥 OOM 스트레스 (128K)
-              </button>
+            <div class="flex flex-wrap gap-1.5">
+              ${App.RECOMMENDED_SQUADS.map((sq, idx) => {
+                const isStress = sq.id === 'extreme-397b-stress';
+                return `<button data-mt-squad="${sq.id}" class="mt-preset-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap ${
+                  isStress
+                    ? 'bg-red-500/15 border-red-400/40 text-red-300 hover:bg-red-500/25'
+                    : idx === 0
+                    ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200 hover:bg-cyan-500/30'
+                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                }">${sq.name}</button>`;
+              }).join('')}
             </div>
           </div>
 
@@ -149,17 +51,17 @@
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="glass-card rounded-2xl p-4">
               <div class="font-mono text-[10px] text-slate-400 uppercase">FREE VRAM (WIRED HEADROOM)</div>
-              <div id="mt-kpi-free" class="font-mono text-2xl font-bold text-emerald-300 mt-1 tabular-nums">56 GB</div>
-              <div id="mt-kpi-used-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">AI 168 GB / Wired 224 GB</div>
+              <div id="mt-kpi-free" class="font-mono text-2xl font-bold text-emerald-300 mt-1 tabular-nums">80 GB</div>
+              <div id="mt-kpi-used-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">AI 144 GB / Wired 224 GB</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
-              <div class="font-mono text-[10px] text-slate-400 uppercase">ESTIMATED DECODE SPEED</div>
-              <div id="mt-kpi-tps" class="font-mono text-2xl font-bold text-cyan-300 mt-1 tabular-nums">56.4 tok/s</div>
-              <div id="mt-kpi-tps-formula" class="font-mono text-[10px] text-slate-400 mt-0.5 truncate tabular-nums">1228 GB/s ÷ 17.0GB × 0.78</div>
+              <div class="font-mono text-[10px] text-slate-400 uppercase">PRIMARY DECODE SPEED</div>
+              <div id="mt-kpi-tps" class="font-mono text-2xl font-bold text-cyan-300 mt-1 tabular-nums">112.4 tok/s</div>
+              <div id="mt-kpi-tps-formula" class="font-mono text-[10px] text-slate-400 mt-0.5 truncate tabular-nums">1228 GB/s ÷ 8.5GB × 0.78</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
               <div class="font-mono text-[10px] text-slate-400 uppercase">DYNAMIC KV CACHE FOOTPRINT</div>
-              <div id="mt-kpi-kv" class="font-mono text-2xl font-bold text-sky-300 mt-1 tabular-nums">8 GB</div>
+              <div id="mt-kpi-kv" class="font-mono text-2xl font-bold text-sky-300 mt-1 tabular-nums">6 GB</div>
               <div id="mt-kpi-kv-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">32K Context · Q8 Precision</div>
             </div>
             <div id="mt-status-card" class="glass-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10">
@@ -183,7 +85,7 @@
             </button>
           </div>
 
-          <!-- Main 12-Col Workspace: Left Tetris Grid, Right Palette & Controls -->
+          <!-- Main 12-Col Workspace -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             <!-- Left 7 Cols: 256GB Interactive Matrix + Stacked Bar -->
             <div class="xl:col-span-7 glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
@@ -198,7 +100,6 @@
               <!-- Grid + Scale Axis Wrapper -->
               <div id="mt-dropzone" class="relative rounded-2xl bg-[#05080f] border border-white/10 p-3 sm:p-4 transition-colors">
                 <div class="flex gap-2.5 items-stretch">
-                  <!-- Y-Axis GB Markers -->
                   <div class="flex flex-col justify-between font-mono text-[10px] text-slate-500 text-right pr-1 select-none tabular-nums w-9 shrink-0">
                     <span>256G</span>
                     <span>192G</span>
@@ -207,10 +108,8 @@
                     <span>0G</span>
                   </div>
 
-                  <!-- 16x16 Interactive Tetris Grid + Wired Limit Line -->
                   <div class="relative flex-1" id="mt-grid-wrap">
                     <div id="mt-grid" class="tetris-grid"></div>
-                    <!-- Wired Limit Draggable Line -->
                     <div id="mt-wired-line" class="wired-limit-line" style="bottom: 87.5%;">
                       <div id="mt-wired-handle" class="wired-limit-handle" title="위아래로 드래그하여 iogpu.wired_limit_mb 조절">
                         ⇅ wired_limit: <span id="mt-wired-line-val">224GB (87.5%)</span>
@@ -219,20 +118,18 @@
                   </div>
                 </div>
 
-                <!-- Overflow SWAP Strip (only visible when > 256GB) -->
                 <div id="mt-overflow-strip" class="hidden mt-3 rounded-xl bg-red-500/15 border border-red-500/50 p-2.5 flex items-center justify-between">
                   <span class="font-mono text-xs font-bold text-red-300">🚨 SSD SWAP OVERFLOW (256GB 초과분)</span>
                   <span id="mt-overflow-gb" class="font-mono text-xs font-bold text-red-200 tabular-nums">+0 GB</span>
                 </div>
 
-                <!-- Legend -->
                 <div id="mt-legend" class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-white/10 font-mono text-[11px]"></div>
               </div>
 
               <!-- Baseline-Compatible Stacked Bar + Copyable sysctl Command -->
               <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span id="mt-bar-summary" class="text-emerald-300 font-bold tabular-nums">총 점유: 186 / 256 GB</span>
+                  <span id="mt-bar-summary" class="text-emerald-300 font-bold tabular-nums">총 점유: 162 / 256 GB</span>
                   <div class="flex items-center gap-2">
                     <code id="mt-sysctl-cmd" class="text-amber-300 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-lg text-[11px]">sudo sysctl iogpu.wired_limit_mb=229376</code>
                     <button id="mt-copy-sysctl" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-[11px] text-white cursor-pointer transition">복사</button>
@@ -242,13 +139,11 @@
               </div>
             </div>
 
-            <!-- Right 5 Cols: Dynamic Sliders + Model Palette + Custom Adder -->
+            <!-- Right 5 Cols: Dynamic Sliders + 2026 Model Palette + Custom Adder -->
             <div class="xl:col-span-5 space-y-4">
-              <!-- Dynamic Runtime Controls -->
               <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="font-mono text-[11px] text-amber-300 font-bold uppercase">DYNAMIC RUNTIME PARAMETERS</div>
 
-                <!-- Context Length -->
                 <div class="space-y-2">
                   <div class="flex justify-between items-center text-xs">
                     <span class="text-slate-300 font-semibold">컨텍스트 길이 (Context Window)</span>
@@ -260,7 +155,6 @@
                   </div>
                 </div>
 
-                <!-- KV Cache Precision Toggle -->
                 <div class="space-y-2">
                   <div class="flex justify-between items-center text-xs">
                     <span class="text-slate-300 font-semibold">KV Cache 양자화 정밀도</span>
@@ -273,7 +167,6 @@
                   </div>
                 </div>
 
-                <!-- Wired Limit & OS Reserve Sliders -->
                 <div class="space-y-3 pt-2 border-t border-white/10">
                   <div class="space-y-1.5">
                     <div class="flex justify-between items-center gap-2 font-mono text-[11px]">
@@ -292,20 +185,23 @@
                 </div>
               </div>
 
-              <!-- Model Block Palette -->
+              <!-- 2026 Model Block Palette -->
               <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <div class="font-mono text-[11px] text-cyan-300 font-bold uppercase">MODEL BLOCK PALETTE (클릭/드래그 배치)</div>
-                  <button id="mt-clear-btn" class="font-mono text-[10px] text-slate-400 hover:text-red-300 transition cursor-pointer">모두 비우기</button>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mono text-[11px] text-cyan-300 font-bold uppercase">2026 MODEL BLOCK PALETTE (클릭/드래그)</div>
+                  <div class="flex items-center gap-2">
+                    <button id="mt-jump-arsenal" class="font-mono text-[10px] text-emerald-300 hover:underline cursor-pointer">상세 스펙 F →</button>
+                    <button id="mt-clear-btn" class="font-mono text-[10px] text-slate-400 hover:text-red-300 transition cursor-pointer">비우기</button>
+                  </div>
                 </div>
-                <div id="mt-palette" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                <div id="mt-palette" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-0.5"></div>
 
                 <!-- Add Custom Model Block -->
                 <div class="pt-3 border-t border-white/10 space-y-2.5">
                   <div class="font-mono text-[10px] text-emerald-300 font-bold uppercase">+ 커스텀 모델 블록 추가</div>
                   <div class="grid grid-cols-12 gap-2">
-                    <input id="mt-custom-name" type="text" placeholder="모델명 (예: Llama-4-Scout)" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:border-cyan-400 outline-none" />
-                    <input id="mt-custom-gb" type="number" min="2" max="220" value="32" title="총 가중치 GB" class="col-span-2 px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white text-center outline-none" />
+                    <input id="mt-custom-name" type="text" placeholder="모델명 (예: Qwen4-70B-Q4)" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:border-cyan-400 outline-none" />
+                    <input id="mt-custom-gb" type="number" min="2" max="220" value="36" title="총 가중치 GB" class="col-span-2 px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white text-center outline-none" />
                     <select id="mt-custom-type" class="col-span-2 px-1.5 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-[11px] text-slate-200 outline-none">
                       <option value="llm">LLM</option>
                       <option value="image">IMG</option>
@@ -326,11 +222,10 @@
       const wiredHandle = container.querySelector('#mt-wired-handle');
       const dropzone = container.querySelector('#mt-dropzone');
 
-      // Pre-build 256 grid cells (index 0 = top-left cell #255, index 255 = bottom-right cell #0 so blocks stack bottom-up)
       const cellEls = [];
       for (let r = 0; r < 16; r++) {
         for (let c = 0; c < 16; c++) {
-          const gbIdx = (15 - r) * 16 + c; // 0 at bottom-left, 255 at top-right
+          const gbIdx = (15 - r) * 16 + c;
           const cell = document.createElement('div');
           cell.className = 'tetris-cell';
           cell.dataset.gb = gbIdx;
@@ -343,12 +238,20 @@
         }
       }
 
+      function syncKvBtns() {
+        container.querySelectorAll('.mt-kv-btn').forEach((b) => {
+          const on = b.dataset.kv === kvPrec;
+          b.className = on
+            ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
+            : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
+        });
+      }
+
       function computeAndRender() {
         const ctxK = CONTEXT_STEPS[contextIdx];
         const kvInfo = KV_PREC[kvPrec];
         const activeModels = activeIds.map((id) => catalog.find((m) => m.id === id)).filter(Boolean);
 
-        // Calculate weights and dynamic KV cache across loaded LLM/VLM models
         let modelGB = 0;
         let kvGBFloat = 0;
         let primaryLlm = null;
@@ -367,37 +270,29 @@
         const freeWiredGB = wiredLimitGB - totalAiGB;
         const overflowGB = Math.max(0, totalSystemGB - TOTAL_GB);
 
-        // Determine status
         let status = 'safe';
         if (totalSystemGB > TOTAL_GB) status = 'oom';
         else if (totalAiGB > wiredLimitGB) status = 'wired_warn';
 
-        // Estimate tok/s based on M5 Ultra 1,228 GB/s bandwidth
         let estTps = 0;
         let formulaText = 'LLM 모델 미탑재';
         if (primaryLlm) {
-          const activeReadGB = Math.max(2, primaryLlm.activeGb + kvGB * 0.35);
+          const activeReadGB = Math.max(2, primaryLlm.activeGb + kvGB * 0.3);
           const eff = ctxK >= 64 ? 0.72 : 0.78;
           let rawTps = (BANDWIDTH_GBS / activeReadGB) * eff;
           if (status === 'wired_warn') rawTps *= 0.54;
           if (status === 'oom') rawTps *= 0.11;
           estTps = Math.max(0.8, Math.min(185, rawTps));
-          formulaText = `${BANDWIDTH_GBS} GB/s ÷ ${activeReadGB.toFixed(1)}GB × ${eff}${status === 'wired_warn' ? ' × 0.54(Paging)' : status === 'oom' ? ' × 0.11(SWAP!)' : ''}`;
+          formulaText = `${primaryLlm.short}: ${BANDWIDTH_GBS} ÷ ${activeReadGB.toFixed(1)}GB × ${eff}${status === 'wired_warn' ? ' × 0.54(Paging)' : status === 'oom' ? ' × 0.11(SWAP!)' : ''}`;
         }
 
-        // Paint 256 cells
-        // Bottom-up: [0 .. totalAiGB) = AI models + KV Cache
-        // Top-down: [256 - osReserveGB .. 256) = macOS Reserve
         const cellMeta = new Array(TOTAL_GB).fill(null);
-
-        // First mark OS Reserve from top (255 downward)
         for (let i = TOTAL_GB - osReserveGB; i < TOTAL_GB; i++) {
           if (i >= 0 && i < TOTAL_GB) {
             cellMeta[i] = { owner: `macOS 시스템 기본 점유 (${osReserveGB}GB)`, kind: 'os' };
           }
         }
 
-        // Stack AI models bottom-up
         let cursor = 0;
         activeModels.forEach((m) => {
           for (let k = 0; k < m.gb; k++) {
@@ -414,7 +309,6 @@
           }
         });
 
-        // Stack KV Cache on top of model weights
         for (let k = 0; k < kvGB; k++) {
           if (cursor < TOTAL_GB) {
             const collidingOs = cellMeta[cursor] && cellMeta[cursor].kind === 'os';
@@ -461,7 +355,6 @@
           }
         }
 
-        // Update Wired Limit line position
         const wiredPct = (wiredLimitGB / TOTAL_GB) * 100;
         wiredLineEl.style.bottom = `${wiredPct}%`;
         container.querySelector('#mt-wired-line-val').textContent = `${wiredLimitGB}GB (${wiredPct.toFixed(1)}%)`;
@@ -470,9 +363,8 @@
         container.querySelector('#mt-ctx-val').textContent = `${ctxK}K tokens`;
         container.querySelector('#mt-kv-note').textContent = kvInfo.badge;
 
-        // Update KPIs
         const freeEl = container.querySelector('#mt-kpi-free');
-        freeEl.textContent = freeWiredGB >= 0 ? `${freeWiredGB} GB` : `${freeWiredGB} GB`;
+        freeEl.textContent = `${freeWiredGB} GB`;
         freeEl.className = `font-mono text-2xl font-bold mt-1 tabular-nums ${
           status === 'oom' ? 'text-red-400' : status === 'wired_warn' ? 'text-amber-300' : 'text-emerald-300'
         }`;
@@ -488,7 +380,6 @@
         container.querySelector('#mt-kpi-kv').textContent = `${kvGB} GB`;
         container.querySelector('#mt-kpi-kv-sub').textContent = `${ctxK}K Context · ${kvInfo.label} Precision`;
 
-        // Status Card & Alert Banner
         const statusCard = container.querySelector('#mt-status-card');
         const statusBadge = container.querySelector('#mt-status-badge');
         const statusSub = container.querySelector('#mt-status-sub');
@@ -530,7 +421,6 @@
           overflowStrip.classList.add('hidden');
         }
 
-        // Legend
         const legendItems = [
           ...activeModels.map((m) => `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/10"><span class="w-2.5 h-2.5 rounded-sm" style="background:${m.color}"></span>${m.short} ${m.gb}G</span>`),
           kvGB > 0 ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>KV ${kvGB}G</span>` : '',
@@ -538,7 +428,6 @@
         ];
         container.querySelector('#mt-legend').innerHTML = legendItems.join('');
 
-        // Baseline-Compatible Stacked Bar & sysctl command
         const wiredMB = wiredLimitGB * 1024;
         container.querySelector('#mt-sysctl-cmd').textContent = `sudo sysctl iogpu.wired_limit_mb=${wiredMB}`;
         container.querySelector('#mt-bar-summary').textContent =
@@ -558,16 +447,17 @@
           .map(
             (s) =>
               `<div class="h-full rounded-md transition-all duration-300 flex items-center justify-center overflow-hidden px-1" style="width:${(s.gb / denom) * 100}%;background:${s.color}">${
-                s.gb >= 18 ? `<span class="font-mono text-[10px] font-bold text-slate-950 truncate">${s.label}</span>` : ''
+                s.gb >= 22 ? `<span class="font-mono text-[10px] font-bold text-slate-950 truncate">${s.label}</span>` : ''
               }</div>`
           )
           .join('');
 
-        // Render Palette
+        // Render 2026 Model Palette
         const paletteEl = container.querySelector('#mt-palette');
         paletteEl.innerHTML = catalog
           .map((m) => {
             const on = activeIds.includes(m.id);
+            const tpsTag = m.activeGb > 0 ? `${App.calcModelTps(m, 4)} t/s` : m.quant;
             return `
               <div draggable="true" data-model-id="${m.id}" class="mt-model-card group rounded-xl p-2.5 border transition cursor-pointer select-none ${
                 on
@@ -577,12 +467,12 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${m.color}"></span>
-                    <span class="text-xs font-bold text-white truncate">${m.name}</span>
+                    <span class="text-xs font-bold text-white truncate">${m.short}</span>
                   </div>
                   <span class="font-mono text-[11px] font-bold shrink-0 tabular-nums ${on ? 'text-cyan-300' : 'text-slate-400'}">${m.gb}G</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mt-1.5">
-                  <span class="text-[10px] text-slate-400 truncate">${m.desc}</span>
+                <div class="flex items-center justify-between gap-1.5 mt-1">
+                  <span class="font-mono text-[9.5px] text-slate-400 truncate">${m.activeGb > 0 ? `${m.paramsActive} 활성 · ${tpsTag}` : `${m.quant} · ${m.tier || ''}`}</span>
                   <span class="font-mono text-[10px] font-bold shrink-0 ${on ? 'text-emerald-300' : 'text-slate-500'}">${on ? '✓ 상주' : '+ 추가'}</span>
                 </div>
               </div>
@@ -602,17 +492,18 @@
           });
         });
 
-        // Sync to Global ClusterStore (HUD + Prompt X-Ray + D-Day Builder)
+        // Sync to Global Store
         App.updateState(
           {
             wiredLimitGB,
             osReserveGB,
             totalUsedGB: totalSystemGB,
             kvCacheGB: kvGB,
-            estimatedTps: primaryLlm ? Number(estTps.toFixed(1)) : 60.0,
+            estimatedTps: primaryLlm ? Number(estTps.toFixed(1)) : 112.4,
             memoryStatus: status,
-            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3-235B-A22B-4bit',
-            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3-235B-A22B-4bit',
+            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3.5-122B-A10B (MoE 4-bit)',
+            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3.5-122B-A10B-4bit',
+            activeModelIds: [...activeIds],
             hasSubImageModel: activeModels.some((m) => m.type === 'image'),
             contextK: ctxK,
             kvPrecision: kvPrec,
@@ -620,6 +511,40 @@
           'memory:update'
         );
       }
+
+      // Cross-module API: Load a Squad or Toggle a Model from Module F / Command Palette
+      function applySquad(squadId) {
+        const sq = App.RECOMMENDED_SQUADS.find((x) => x.id === squadId);
+        if (!sq) return;
+        activeIds = [...sq.ids];
+        contextIdx = sq.ctx;
+        kvPrec = sq.kv;
+        wiredLimitGB = sq.wired;
+        container.querySelector('#mt-ctx-slider').value = sq.ctx;
+        container.querySelector('#mt-wired-slider').value = sq.wired;
+        syncKvBtns();
+        computeAndRender();
+      }
+
+      App.on('tetris:load-squad', ({ squadId, navigate = true }) => {
+        applySquad(squadId);
+        if (navigate) App.navigateTo('memory-tetris');
+        const sq = App.RECOMMENDED_SQUADS.find((x) => x.id === squadId);
+        if (sq) App.showToast(`${sq.name} 스쿼드를 256GB 메모리에 적재했습니다!`, 'emerald');
+      });
+
+      App.on('tetris:add-model', ({ modelId, solo = false, navigate = true }) => {
+        const m = catalog.find((x) => x.id === modelId);
+        if (!m) return;
+        if (solo) {
+          activeIds = [modelId, 'qwen3-rag-stack'].filter((v, i, a) => a.indexOf(v) === i);
+        } else if (!activeIds.includes(modelId)) {
+          activeIds.push(modelId);
+        }
+        computeAndRender();
+        if (navigate) App.navigateTo('memory-tetris');
+        App.showToast(`${m.short} (${m.gb}GB) 모델을 256GB 메모리에 배치했습니다!`, 'cyan');
+      });
 
       // Dropzone support
       dropzone.addEventListener('dragover', (e) => {
@@ -671,12 +596,7 @@
       container.querySelectorAll('.mt-kv-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           kvPrec = btn.dataset.kv;
-          container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-            const on = b.dataset.kv === kvPrec;
-            b.className = on
-              ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-              : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-          });
+          syncKvBtns();
           computeAndRender();
         });
       });
@@ -696,6 +616,8 @@
         computeAndRender();
       });
 
+      container.querySelector('#mt-jump-arsenal').addEventListener('click', () => App.navigateTo('model-arsenal'));
+
       container.querySelector('#mt-copy-sysctl').addEventListener('click', () => {
         App.copyText(`sudo sysctl iogpu.wired_limit_mb=${wiredLimitGB * 1024}`, 'sysctl 명령어가 복사되었습니다!');
       });
@@ -704,13 +626,7 @@
         kvPrec = 'q4';
         wiredLimitGB = 232;
         container.querySelector('#mt-wired-slider').value = 232;
-        container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-          const on = b.dataset.kv === 'q4';
-          b.className = on
-            ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-            : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-        });
-        // If still over 256GB, drop last non-primary model
+        syncKvBtns();
         const ctxK = CONTEXT_STEPS[contextIdx];
         while (activeIds.length > 1) {
           const sum = activeIds.reduce((acc, id) => {
@@ -729,7 +645,7 @@
         const nameInput = container.querySelector('#mt-custom-name');
         const gbInput = container.querySelector('#mt-custom-gb');
         const typeInput = container.querySelector('#mt-custom-type');
-        const name = nameInput.value.trim() || `Custom Model #${catalog.length - defaultCatalog.length + 1}`;
+        const name = nameInput.value.trim() || `Custom Model #${catalog.length - App.MODEL_CATALOG.length + 1}`;
         const gb = Math.max(2, Math.min(220, Number(gbInput.value) || 24));
         const type = typeInput.value;
         const id = 'custom-' + Date.now();
@@ -737,12 +653,17 @@
         catalog.push({
           id,
           name: `${name} (Custom)`,
-          short: name.slice(0, 12),
+          short: name.slice(0, 14),
+          vendor: 'Custom',
           hfId: `local/${name.toLowerCase().replace(/\s+/g, '-')}`,
+          paramsTotal: `${gb}GB`,
+          paramsActive: type === 'llm' ? `${Math.round(gb * 0.45)}GB` : '0',
+          quant: 'Custom',
           gb,
-          activeGb: type === 'llm' ? Math.round(gb * 0.6) : 0,
-          kvPer1kFp16: type === 'llm' ? 0.26 : 0,
+          activeGb: type === 'llm' ? Math.round(gb * 0.45) : 0,
+          kvPer1kFp16: type === 'llm' ? 0.22 : 0,
           type,
+          tier: 'CUSTOM',
           color: colors[type] || '#34d399',
           desc: `사용자 커스텀 ${type.toUpperCase()} 블록`,
         });
@@ -752,32 +673,8 @@
         App.showToast(`${name} (${gb}GB) 블록이 추가되었습니다.`, 'emerald');
       });
 
-      // Presets
-      const presets = {
-        'coding-flux': { ids: ['qwen3-235b', 'flux-controlnet', 'embed-rerank'], ctx: 2, kv: 'q8', wired: 224 },
-        'moe-max': { ids: ['deepseek-r1', 'embed-rerank'], ctx: 3, kv: 'q8', wired: 228 },
-        'multi-vlm': { ids: ['dense-70b-q8', 'vlm-72b', 'flux-controlnet', 'embed-rerank'], ctx: 2, kv: 'q8', wired: 226 },
-        'oom-stress': { ids: ['deepseek-r1', 'dense-70b-q8', 'flux-controlnet'], ctx: 4, kv: 'fp16', wired: 224 },
-      };
-
       container.querySelectorAll('.mt-preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const p = presets[btn.dataset.mtPreset];
-          if (!p) return;
-          activeIds = [...p.ids];
-          contextIdx = p.ctx;
-          kvPrec = p.kv;
-          wiredLimitGB = p.wired;
-          container.querySelector('#mt-ctx-slider').value = p.ctx;
-          container.querySelector('#mt-wired-slider').value = p.wired;
-          container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-            const on = b.dataset.kv === kvPrec;
-            b.className = on
-              ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-              : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-          });
-          computeAndRender();
-        });
+        btn.addEventListener('click', () => applySquad(btn.dataset.mtSquad));
       });
 
       computeAndRender();

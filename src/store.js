@@ -14,12 +14,13 @@ window.ClusterApp = window.ClusterApp || {};
     // Synced from Module A (Memory Tetris)
     wiredLimitGB: 224,
     osReserveGB: 18,
-    totalUsedGB: 168,
-    kvCacheGB: 8,
-    estimatedTps: 56.4,
+    totalUsedGB: 162,
+    kvCacheGB: 6,
+    estimatedTps: 112.4,
     memoryStatus: 'safe', // 'safe' | 'wired_warn' | 'oom'
-    primaryModelName: 'Qwen3-235B-A22B-4bit',
-    primaryModelHfId: 'mlx-community/Qwen3-235B-A22B-4bit',
+    primaryModelName: 'Qwen3.5-122B-A10B (MoE 4-bit)',
+    primaryModelHfId: 'mlx-community/Qwen3.5-122B-A10B-4bit',
+    activeModelIds: ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'],
     hasSubImageModel: true,
     contextK: 32,
     kvPrecision: 'q8',

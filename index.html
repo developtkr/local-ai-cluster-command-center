@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LOCAL AI CLUSTER COMMAND CENTER // M5 Ultra 256GB Edition</title>
+  <title>LOCAL AI CLUSTER COMMAND CENTER // M5 Ultra 256GB (2026 Edition)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -91,6 +91,8 @@ body {
 }
 
 .glass-panel {
+  max-width: 100%;
+  min-width: 0;
   background: linear-gradient(180deg, rgba(15, 21, 34, 0.88) 0%, rgba(9, 13, 22, 0.95) 100%);
   border: 1px solid var(--border-titanium);
   backdrop-filter: blur(18px);
@@ -113,13 +115,13 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  padding: 9px 11px;
-  border-radius: 12px;
+  padding: 6.5px 10px;
+  border-radius: 11px;
   border: 1px solid transparent;
   color: #94a3b8;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   text-align: left;
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -184,6 +186,8 @@ body {
 /* Module Transitions */
 .module-pane {
   display: none;
+  max-width: 100%;
+  min-width: 0;
   animation: paneReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .module-pane.active {
@@ -419,9 +423,26 @@ input[type="range"].range-emerald::-webkit-slider-thumb {
     <span id="toast-msg" class="text-sm font-medium text-slate-100">복사되었습니다.</span>
   </div>
 
+  <!-- Global Quick Command Palette (Cmd+K / Ctrl+K) -->
+  <div id="cmdk-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4">
+    <div id="cmdk-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-xl glass-panel rounded-2xl border border-cyan-400/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-white/10 bg-black/40">
+        <span class="font-mono text-xs text-cyan-400 font-bold">⌘K</span>
+        <input id="cmdk-input" type="text" placeholder="모듈 이동, 2026 모델 배치(Qwen3.5, GLM-4.7, DeepSeek...), 스쿼드 검색..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 outline-none" />
+        <button id="cmdk-close-btn" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[10px] text-slate-300 cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdk-results" class="p-2 max-h-[55vh] overflow-y-auto space-y-1"></div>
+      <div class="px-4 py-2 border-t border-white/10 bg-black/40 flex items-center justify-between font-mono text-[10px] text-slate-500">
+        <span>↑↓ 이동 · Enter 실행 · ESC 닫기</span>
+        <span>11 Modules · 12 Verified 2026 Models</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Left Unified Command Dock (Desktop >= 1024px) -->
-  <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 flex-col justify-between border-r border-white/10 bg-[#070b14]/92 backdrop-blur-xl px-3 py-4">
-    <div class="space-y-4 overflow-y-auto pr-0.5">
+  <aside class="hidden lg:flex fixed top-0 left-0 bottom-0 w-[236px] z-40 flex-col justify-between border-r border-white/10 bg-[#070b14]/92 backdrop-blur-xl px-3 py-3.5">
+    <div class="space-y-3.5 overflow-y-auto pr-0.5 flex-1">
       <!-- Brand Header -->
       <div class="px-2 pb-3 border-b border-white/10">
         <div class="flex items-center gap-2.5">
@@ -434,7 +455,7 @@ input[type="range"].range-emerald::-webkit-slider-thumb {
           </div>
           <div class="min-w-0 leading-tight">
             <div class="font-display text-[11.5px] font-bold tracking-wider text-white uppercase truncate">AI CLUSTER CMD</div>
-            <div class="font-mono text-[9.5px] text-cyan-300 truncate">M5U 256G EDITION</div>
+            <div class="font-mono text-[9.5px] text-cyan-300 truncate">M5U 256G · 2026 ED.</div>
           </div>
         </div>
         <div class="mt-2.5 flex items-center justify-between font-mono text-[9.5px] text-slate-400 bg-black/45 border border-white/10 rounded-lg px-2 py-1">
@@ -444,33 +465,39 @@ input[type="range"].range-emerald::-webkit-slider-thumb {
       </div>
 
       <!-- Navigation Groups -->
-      <nav id="dock-nav-groups" class="space-y-4"></nav>
+      <nav id="dock-nav-groups" class="space-y-2.5"></nav>
     </div>
 
-    <!-- Bottom Live Hardware Telemetry Summary in Dock -->
-    <div class="mt-3 pt-3 border-t border-white/10 space-y-1.5 px-1">
-      <div class="font-mono text-[9.5px] text-slate-500 uppercase font-bold">LIVE SYNC TELEMETRY</div>
+    <!-- Bottom Live Hardware Telemetry + Snapshot Export -->
+    <div class="mt-2.5 pt-2.5 border-t border-white/10 space-y-2 px-1 shrink-0">
       <div class="rounded-xl bg-black/50 border border-white/10 p-2.5 font-mono text-[10.5px] space-y-1 tabular-nums">
-        <div class="flex justify-between"><span class="text-slate-400">VRAM</span><span id="dock-stat-mem" class="text-cyan-300 font-bold">186 / 256 GB</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">DECODE</span><span id="dock-stat-tps" class="text-emerald-300 font-bold">56.4 tok/s</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">VRAM</span><span id="dock-stat-mem" class="text-cyan-300 font-bold">162 / 256 GB</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">DECODE</span><span id="dock-stat-tps" class="text-emerald-300 font-bold">112.4 tok/s</span></div>
         <div class="flex justify-between"><span class="text-slate-400">THERMAL</span><span id="dock-stat-pwr" class="text-amber-300 font-bold">178W · 21 dBA</span></div>
       </div>
+      <button id="dock-export-btn" class="w-full py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 font-mono text-[10px] font-semibold text-slate-300 hover:text-cyan-200 transition cursor-pointer">
+        📋 설정 스냅샷 복사 (MD)
+      </button>
     </div>
   </aside>
 
   <!-- Main Workspace Wrapper -->
-  <div class="lg:pl-[236px] min-h-screen flex flex-col">
+  <div class="lg:pl-[236px] min-h-screen flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
     <!-- Top Live Telemetry Bar -->
-    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#060911]/85 backdrop-blur-xl px-4 sm:px-6 py-2.5">
-      <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#060911]/85 backdrop-blur-xl px-4 sm:px-6 py-2.5 w-full">
+      <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2.5 min-w-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="lg:hidden font-display text-xs font-bold tracking-wider text-cyan-300">M5U CMD</span>
           <span id="hud-active-title" class="font-mono text-xs font-bold text-slate-200 truncate">01 // 물리배선 상상도</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="cmdk-open-btn" title="빠른 검색 (Cmd+K / Ctrl+K)" class="px-2.5 py-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-[11px] font-semibold text-slate-300 transition cursor-pointer flex items-center gap-1.5">
+            <span>🔍 빠른 검색</span>
+            <kbd class="px-1 py-0.2 rounded bg-black/60 border border-white/15 text-[9.5px] text-cyan-300">⌘K</kbd>
+          </button>
           <button id="hud-mem-pill" title="Module A 메모리 테트리스로 이동" class="px-2.5 py-1 rounded-lg border border-cyan-400/35 bg-cyan-500/10 font-mono text-[11px] font-semibold text-cyan-200 tabular-nums cursor-pointer">
-            VRAM 186/256G · 56.4 tok/s
+            VRAM 162/256G · 112.4 tok/s
           </button>
           <button id="hud-th-pill" title="Module D 책상 열역학 랩으로 이동" class="px-2.5 py-1 rounded-lg border border-emerald-400/35 bg-emerald-500/10 font-mono text-[11px] font-semibold text-emerald-200 tabular-nums cursor-pointer">
             178W · 54°C · 18cm
@@ -486,16 +513,432 @@ input[type="range"].range-emerald::-webkit-slider-thumb {
     </header>
 
     <!-- Active Module Stage -->
-    <main class="flex-1 px-4 sm:px-6 py-6">
-      <div id="module-host" class="max-w-[1320px] mx-auto"></div>
+    <main class="flex-1 min-w-0 w-full px-4 sm:px-6 py-6">
+      <div id="module-host" class="max-w-[1320px] mx-auto w-full min-w-0"></div>
     </main>
 
     <footer class="border-t border-white/10 py-5 px-4 text-center text-[11px] font-mono text-slate-500">
-      LOCAL AI CLUSTER COMMAND CENTER // M5 ULTRA (30c/64c/256GB · 1,228 GB/s) · M1 MAC MINI (16GB · ~6W) · M4 MACBOOK (24GB · 120 GB/s)
+      LOCAL AI CLUSTER COMMAND CENTER (2026 ED.) // M5 ULTRA (30c/64c/256GB · 1,228 GB/s) · M1 MAC MINI (16GB · ~6W) · M4 MACBOOK (24GB · 120 GB/s)
     </footer>
   </div>
 
   <script>
+/* === modelCatalog.js === */
+// ============================================================================
+// 2026 VERIFIED OPEN-WEIGHT MODEL CATALOG FOR 3-MAC APPLE SILICON CLUSTER
+// Single Source of Truth shared across Modules A, B, E, F, G & Command Palette
+// ============================================================================
+window.ClusterApp = window.ClusterApp || {};
+
+(function (App) {
+  // Primary M5 Ultra (256GB) Loadable Models (usable directly in Memory Tetris & Arsenal)
+  App.MODEL_CATALOG = [
+    {
+      id: 'qwen35-122b',
+      name: 'Qwen3.5-122B-A10B (MoE 4-bit)',
+      short: 'Qwen3.5-122B',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3.5-122B-A10B-4bit',
+      paramsTotal: '122B',
+      paramsActive: '10B',
+      quant: 'MLX 4-bit',
+      gb: 72,
+      activeGb: 6.5,
+      kvPer1kFp16: 0.18,
+      type: 'llm',
+      category: 'best',
+      tags: ['best', 'reasoning', 'coding'],
+      tier: 'SWEET SPOT',
+      tierTone: 'emerald',
+      color: '#00e5ff',
+      contextMax: '256K',
+      node: 'm5',
+      desc: '2026 종합 1순위 데일리 드라이버 · 하이브리드 어텐션 + 10B 활성으로 100+ tok/s 쾌속 & 타 모델 동시 상주 여유',
+    },
+    {
+      id: 'qwen3-coder-next',
+      name: 'Qwen3-Coder-Next (80B-A3B 4-bit)',
+      short: 'Qwen3-Coder-Next',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3-Coder-Next-4bit',
+      paramsTotal: '80B',
+      paramsActive: '3B',
+      quant: 'MLX 4-bit',
+      gb: 44,
+      activeGb: 3.2,
+      kvPer1kFp16: 0.14,
+      type: 'llm',
+      category: 'coding',
+      tags: ['best', 'coding'],
+      tier: 'CODING KING',
+      tierTone: 'cyan',
+      color: '#22d3ee',
+      contextMax: '256K',
+      node: 'm5',
+      desc: '2026 로컬 IDE·에이전트 코딩 끝판왕 · 단 3B 활성으로 160+ tok/s 초고속 자동완성 및 멀티파일 리팩토링',
+    },
+    {
+      id: 'minimax-m25',
+      name: 'MiniMax-M2.5 (230B-A10B 4-bit)',
+      short: 'MiniMax-M2.5',
+      vendor: 'MiniMax',
+      hfId: 'mlx-community/MiniMax-M2.5-4bit',
+      paramsTotal: '230B',
+      paramsActive: '10B',
+      quant: 'MLX 4-bit',
+      gb: 129,
+      activeGb: 6.8,
+      kvPer1kFp16: 0.18,
+      type: 'llm',
+      category: 'best',
+      tags: ['best', 'reasoning', 'coding'],
+      tier: 'AGENT ROCKET',
+      tierTone: 'emerald',
+      color: '#34d399',
+      contextMax: '256K',
+      node: 'm5',
+      desc: '230B급 대형 MoE인데 활성 10B라 100+ tok/s 폭발적 속도 · 256GB에서 이미지/임베딩과 동시 상주 최적',
+    },
+    {
+      id: 'glm-47-4bit',
+      name: 'GLM-4.7 (353B-A32B MoE 4-bit)',
+      short: 'GLM-4.7 353B',
+      vendor: 'Zhipu AI (Z.ai)',
+      hfId: 'mlx-community/GLM-4.7-4bit',
+      paramsTotal: '353B',
+      paramsActive: '32B',
+      quant: 'MLX 4-bit',
+      gb: 196,
+      activeGb: 18.0,
+      kvPer1kFp16: 0.22,
+      type: 'llm',
+      category: 'reasoning',
+      tags: ['best', 'reasoning', 'coding'],
+      tier: '256G FLAGSHIP',
+      tierTone: 'amber',
+      color: '#38bdf8',
+      contextMax: '128K',
+      node: 'm5',
+      desc: '256GB 단독 끝판왕 플래그십 · 장기 멀티턴 에이전트·도구 호출 최강 티어 (wired_limit 228GB+ 권장)',
+    },
+    {
+      id: 'deepseek-v32-3bit',
+      name: 'DeepSeek-V3.2 (672B DSA · 3-bit)',
+      short: 'DeepSeek-V3.2',
+      vendor: 'DeepSeek',
+      hfId: 'mlx-community/DeepSeek-V3.2-3bit',
+      paramsTotal: '672B',
+      paramsActive: '37B',
+      quant: 'MLX 3-bit (Compressed)',
+      gb: 188,
+      activeGb: 16.5,
+      kvPer1kFp16: 0.08,
+      type: 'llm',
+      category: 'reasoning',
+      tags: ['reasoning'],
+      tier: 'REASONING MAX',
+      tierTone: 'amber',
+      color: '#60a5fa',
+      contextMax: '128K',
+      node: 'm5',
+      desc: 'DeepSeek Sparse Attention(DSA) + MLA 초압축 KV 캐시 · 256GB용 3-bit 압축 빌드 (4-bit 원본은 512GB 필요)',
+    },
+    {
+      id: 'gpt-oss-120b',
+      name: 'gpt-oss-120b (117B-A5.1B MXFP4)',
+      short: 'gpt-oss-120b',
+      vendor: 'OpenAI Open',
+      hfId: 'mlx-community/gpt-oss-120b-MXFP4-Q4',
+      paramsTotal: '117B',
+      paramsActive: '5.1B',
+      quant: 'MXFP4 / 4-bit',
+      gb: 63,
+      activeGb: 4.2,
+      kvPer1kFp16: 0.16,
+      type: 'llm',
+      category: 'best',
+      tags: ['best', 'reasoning'],
+      tier: '140+ TOK/S',
+      tierTone: 'cyan',
+      color: '#2dd4bf',
+      contextMax: '128K',
+      node: 'm5',
+      desc: 'OpenAI 오픈웨이트 117B MoE · 5.1B 활성으로 M5 Ultra에서 140+ tok/s 초저지연 추론/도구 호출',
+    },
+    {
+      id: 'qwen3-vl-235b',
+      name: 'Qwen3-VL-235B-A22B (VLM 4-bit)',
+      short: 'Qwen3-VL-235B',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3-VL-235B-A22B-Instruct-4bit',
+      paramsTotal: '235B',
+      paramsActive: '22B',
+      quant: 'MLX 4-bit',
+      gb: 134,
+      activeGb: 13.0,
+      kvPer1kFp16: 0.24,
+      type: 'vlm',
+      category: 'vision',
+      tags: ['best', 'vision'],
+      tier: 'VLM FLAGSHIP',
+      tierTone: 'violet',
+      color: '#818cf8',
+      contextMax: '256K',
+      node: 'm5',
+      desc: '2026 최강 오픈 멀티모달 VLM · UI 스크린샷·코드 에디터·설계도·PDF 차트를 네이티브 고해상도로 판독',
+    },
+    {
+      id: 'glm-45-air',
+      name: 'GLM-4.5-Air (106B-A12B 4-bit)',
+      short: 'GLM-4.5-Air',
+      vendor: 'Zhipu AI (Z.ai)',
+      hfId: 'mlx-community/GLM-4.5-Air-4bit',
+      paramsTotal: '106B',
+      paramsActive: '12B',
+      quant: 'MLX 4-bit',
+      gb: 60,
+      activeGb: 7.5,
+      kvPer1kFp16: 0.18,
+      type: 'llm',
+      category: 'coding',
+      tags: ['coding', 'reasoning'],
+      tier: 'MULTI-AGENT',
+      tierTone: 'emerald',
+      color: '#4ade80',
+      contextMax: '128K',
+      node: 'm5',
+      desc: '가벼운 60GB 에이전트 워커용 하이브리드 추론 MoE · 서브 에이전트 병렬 상주에 탁월',
+    },
+    {
+      id: 'qwen35-397b',
+      name: 'Qwen3.5-397B-A17B (MoE 4-bit)',
+      short: 'Qwen3.5-397B',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3.5-397B-A17B-4bit',
+      paramsTotal: '397B',
+      paramsActive: '17B',
+      quant: 'MLX 4-bit',
+      gb: 223,
+      activeGb: 11.5,
+      kvPer1kFp16: 0.20,
+      type: 'llm',
+      category: 'reasoning',
+      tags: ['reasoning'],
+      tier: '⚠️ 256G 극한',
+      tierTone: 'coral',
+      color: '#fb7185',
+      contextMax: '256K',
+      node: 'm5',
+      desc: '256GB 물리 한계 경계선(가중치만 223GB) · KV Q4 + wired_limit 236GB 극한 테스트용 (여유 운용은 512GB 권장)',
+    },
+    {
+      id: 'flux2-dev',
+      name: 'FLUX.2 [dev] + ControlNet (MPS)',
+      short: 'FLUX.2 + CN',
+      vendor: 'Black Forest Labs',
+      hfId: 'black-forest-labs/FLUX.2-dev-GGUF',
+      paramsTotal: '32B DiT',
+      paramsActive: '32B',
+      quant: 'GGUF Q6/Q8',
+      gb: 26,
+      activeGb: 0,
+      kvPer1kFp16: 0,
+      type: 'image',
+      category: 'vision',
+      tags: ['best', 'vision'],
+      tier: 'PHOTOREAL',
+      tierTone: 'violet',
+      color: '#b388ff',
+      contextMax: '1024px+',
+      node: 'm5',
+      desc: '포토리얼리즘·복잡한 구도 최상위 서브 이미지 엔진 (ComfyUI Apple Silicon MPS 상주)',
+    },
+    {
+      id: 'qwen-image-21',
+      name: 'Qwen-Image-2.1 (7B DiT · RGBA)',
+      short: 'Qwen-Image-2.1',
+      vendor: 'Alibaba Qwen',
+      hfId: 'Qwen/Qwen-Image-2.1-GGUF',
+      paramsTotal: '7B DiT',
+      paramsActive: '7B',
+      quant: 'GGUF Q8',
+      gb: 16,
+      activeGb: 0,
+      kvPer1kFp16: 0,
+      type: 'image',
+      category: 'vision',
+      tags: ['best', 'vision'],
+      tier: 'TEXT & RGBA',
+      tierTone: 'violet',
+      color: '#c084fc',
+      contextMax: 'Edit+RGBA',
+      node: 'm5',
+      desc: '생성+편집 통합 · 압도적 한글/영문 타이포 렌더링 및 네이티브 투명 배경(RGBA) 출력 지원',
+    },
+    {
+      id: 'qwen3-rag-stack',
+      name: 'Qwen3-Embed-4B + Reranker-4B',
+      short: 'Qwen3-RAG',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3-Embedding-4B-4bit',
+      paramsTotal: '4B × 2',
+      paramsActive: '4B',
+      quant: 'MLX 4-bit',
+      gb: 6,
+      activeGb: 0,
+      kvPer1kFp16: 0,
+      type: 'util',
+      category: 'rag',
+      tags: ['best', 'rag'],
+      tier: 'RAG GOLD',
+      tierTone: 'emerald',
+      color: '#10f5a0',
+      contextMax: '32K RAG',
+      node: 'm5',
+      desc: '2026 로컬 코드·문서 RAG 표준 · 32K 장문 임베딩 + BEIR 최상위 정밀 리랭커 상시 스택',
+    },
+  ];
+
+  // Node C (M4 MacBook 24GB) Offline / Airplane Emergency Recommendations
+  App.M4_OFFLINE_MODELS = [
+    {
+      id: 'gemma4-26b-moe',
+      name: 'Gemma-4-26B-A4B (MoE 4-bit)',
+      vendor: 'Google DeepMind',
+      hfId: 'mlx-community/gemma-4-26b-a4b-it-4bit',
+      paramsTotal: '26B',
+      paramsActive: '4B',
+      gb: 16,
+      m4Tps: 42.5,
+      contextMax: '128K',
+      desc: 'M4 24GB 오프라인 1순위 · 4B 활성 MoE로 맥북(120 GB/s)에서도 40+ tok/s 초쾌적 반응',
+    },
+    {
+      id: 'qwen35-35b-a3b',
+      name: 'Qwen3.5-35B-A3B (MoE 4-bit)',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3.5-35B-A3B-4bit',
+      paramsTotal: '35B',
+      paramsActive: '3B',
+      gb: 19,
+      m4Tps: 48.0,
+      contextMax: '128K',
+      desc: '35B 지식에 단 3B 활성 · 비행기·카페 오프라인 코딩/문서 작성용 최강 가성비',
+    },
+    {
+      id: 'qwen35-9b',
+      name: 'Qwen3.5-9B (Dense 4-bit)',
+      vendor: 'Alibaba Qwen',
+      hfId: 'mlx-community/Qwen3.5-9B-4bit',
+      paramsTotal: '9.6B',
+      paramsActive: '9.6B',
+      gb: 6,
+      m4Tps: 18.5,
+      contextMax: '128K',
+      desc: '배터리 절약 초경량 · IDE/Docker를 여러 개 띄운 상태에서도 RAM 부담 없는 비상 모델',
+    },
+  ];
+
+  // 512GB+ Ultra Reference Models (Transparently explaining 256GB physical ceiling)
+  App.OVER_256G_REFERENCE = [
+    {
+      name: 'Qwen3-Coder-480B-A35B (4-bit)',
+      vendor: 'Alibaba Qwen',
+      params: '480B (35B Active)',
+      gb4bit: 268,
+      reqRam: '512GB Mac Studio',
+      reason: '4-bit 가중치만으로 268GB로 256GB 물리 한계 초과 → 256GB에서는 Qwen3-Coder-Next(44G) 또는 GLM-4.7(196G) 권장',
+    },
+    {
+      name: 'DeepSeek-V3.2 (True 4-bit)',
+      vendor: 'DeepSeek',
+      params: '672B (37B Active)',
+      gb4bit: 378,
+      reqRam: '512GB Mac Studio',
+      reason: '원본 4-bit는 ~378GB 필요 → 256GB에서는 3-bit 압축 빌드(188GB)로 실행 가능',
+    },
+    {
+      name: 'GLM-5 (744B MoE DSA · 4-bit)',
+      vendor: 'Zhipu AI (Z.ai)',
+      params: '744B MoE DSA',
+      gb4bit: 418,
+      reqRam: '512GB Mac Studio',
+      reason: '744B 초대형 아키텍처로 512GB 전용 → 256GB에서는 직계 모델 GLM-4.7(196GB)이 최적 스윗스팟',
+    },
+    {
+      name: 'Kimi-K2 / K2.6 (1T MoE · 4-bit)',
+      vendor: 'Moonshot AI',
+      params: '1,000B+ MoE',
+      gb4bit: 595,
+      reqRam: '512GB×2 / Cluster',
+      reason: '4-bit 기준 ~595GB로 단일 256GB 불가 → 256GB 초장문 에이전트는 MiniMax-M2.5 / Qwen3.5-122B 추천',
+    },
+  ];
+
+  // Recommended 2026 One-Click Squads (Synced between Model Arsenal & Memory Tetris)
+  App.RECOMMENDED_SQUADS = [
+    {
+      id: 'all-in-one-2026',
+      name: '🏆 2026 데일리 올인원 스쿼드',
+      badge: '138 GB · 100+ tok/s',
+      desc: 'Qwen3.5-122B(범용) + Qwen3-Coder-Next(IDE 코딩) + Qwen-Image-2.1(이미지/RGBA) + Qwen3-RAG 전부 동시 상주!',
+      ids: ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'],
+      ctx: 2,
+      kv: 'q8',
+      wired: 224,
+    },
+    {
+      id: 'flagship-glm47',
+      name: '🧠 GLM-4.7 353B 플래그십 단독',
+      badge: '202 GB · 53 tok/s',
+      desc: '256GB를 통째로 GLM-4.7 353B 4-bit + Qwen3-RAG에 집중시켜 클라우드 플래그십급 추론·에이전트 구동',
+      ids: ['glm-47-4bit', 'qwen3-rag-stack'],
+      ctx: 2,
+      kv: 'q8',
+      wired: 228,
+    },
+    {
+      id: 'multimodal-creative',
+      name: '🎨 VLM 235B + FLUX.2 크리에이티브',
+      badge: '166 GB · 비전+이미지',
+      desc: 'Qwen3-VL-235B(UI/문서 비전 분석) + FLUX.2 ControlNet(포토리얼 생성) + Qwen3-RAG 동시 상주',
+      ids: ['qwen3-vl-235b', 'flux2-dev', 'qwen3-rag-stack'],
+      ctx: 2,
+      kv: 'q8',
+      wired: 224,
+    },
+    {
+      id: 'dual-rocket-agents',
+      name: '🚀 MiniMax-M2.5 + gpt-oss-120b 듀얼 로켓',
+      badge: '198 GB · 115~145 tok/s',
+      desc: '230B급 MiniMax-M2.5와 OpenAI gpt-oss-120b를 동시 상주시켜 초고속 듀얼 모델 교차검증 파이프라인 구축',
+      ids: ['minimax-m25', 'gpt-oss-120b', 'qwen3-rag-stack'],
+      ctx: 2,
+      kv: 'q8',
+      wired: 228,
+    },
+    {
+      id: 'extreme-397b-stress',
+      name: '💥 397B 극한 OOM 스트레스 (128K)',
+      badge: '256GB 한계 테스트',
+      desc: 'Qwen3.5-397B(223G) + FLUX.2(26G) + 128K FP16 KV로 의도적 스왑/OOM 경고 및 자동 최적화 검증',
+      ids: ['qwen35-397b', 'flux2-dev'],
+      ctx: 4,
+      kv: 'fp16',
+      wired: 224,
+    },
+  ];
+
+  // Utility: Calculate realistic M5 Ultra tok/s for any catalog model
+  App.calcModelTps = function (model, kvGB = 4) {
+    if (!model || !model.activeGb) return 0;
+    const readGB = Math.max(2, model.activeGb + kvGB * 0.3);
+    const tps = (1228 / readGB) * 0.78;
+    return Number(Math.min(185, Math.max(4, tps)).toFixed(1));
+  };
+})(window.ClusterApp);
+
+
 /* === store.js === */
 // ============================================================================
 // SHARED CLUSTER COMMAND CENTER STORE & UTILITIES
@@ -513,12 +956,13 @@ window.ClusterApp = window.ClusterApp || {};
     // Synced from Module A (Memory Tetris)
     wiredLimitGB: 224,
     osReserveGB: 18,
-    totalUsedGB: 168,
-    kvCacheGB: 8,
-    estimatedTps: 56.4,
+    totalUsedGB: 162,
+    kvCacheGB: 6,
+    estimatedTps: 112.4,
     memoryStatus: 'safe', // 'safe' | 'wired_warn' | 'oom'
-    primaryModelName: 'Qwen3-235B-A22B-4bit',
-    primaryModelHfId: 'mlx-community/Qwen3-235B-A22B-4bit',
+    primaryModelName: 'Qwen3.5-122B-A10B (MoE 4-bit)',
+    primaryModelHfId: 'mlx-community/Qwen3.5-122B-A10B-4bit',
+    activeModelIds: ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'],
     hasSubImageModel: true,
     contextK: 32,
     kvPrecision: 'q8',
@@ -1969,7 +2413,7 @@ window.ClusterApp = window.ClusterApp || {};
 
 /* === modules/memoryTetris.js === */
 // ============================================================================
-// MODULE A: 256GB UNIFIED MEMORY 'TETRIS' SIMULATOR (Upgrades Baseline Mem Lab)
+// MODULE A: 256GB UNIFIED MEMORY 'TETRIS' SIMULATOR (2026 Edition)
 // ============================================================================
 (function (App) {
   const TOTAL_GB = 256;
@@ -1981,109 +2425,10 @@ window.ClusterApp = window.ClusterApp || {};
     q4: { label: 'Q4', mult: 0.28, badge: '초장문 특화 · 72% 절감' },
   };
 
-  const defaultCatalog = [
-    {
-      id: 'deepseek-r1',
-      name: 'DeepSeek-V3/R1급 MoE (Q4)',
-      short: 'DeepSeek MoE',
-      hfId: 'mlx-community/DeepSeek-R1-0528-3bit',
-      gb: 168,
-      activeGb: 22,
-      kvPer1kFp16: 0.24,
-      type: 'llm',
-      color: '#00e5ff',
-      desc: '671B MoE (활성 ~37B) · 최강 추론 플래그십',
-    },
-    {
-      id: 'qwen3-235b',
-      name: 'Qwen3-235B-A22B (MoE Q4)',
-      short: 'Qwen3-235B',
-      hfId: 'mlx-community/Qwen3-235B-A22B-4bit',
-      gb: 132,
-      activeGb: 14,
-      kvPer1kFp16: 0.22,
-      type: 'llm',
-      color: '#22d3ee',
-      desc: '235B MoE (활성 22B) · 코딩·에이전트 스위트스팟',
-    },
-    {
-      id: 'dense-70b-q4',
-      name: 'Dense 70B (Q4_K_M / MLX-4bit)',
-      short: '70B Q4',
-      hfId: 'mlx-community/Llama-3.3-70B-Instruct-4bit',
-      gb: 42,
-      activeGb: 42,
-      kvPer1kFp16: 0.32,
-      type: 'llm',
-      color: '#38bdf8',
-      desc: '고속 Dense 70B · 낮은 메모리 점유',
-    },
-    {
-      id: 'dense-70b-q8',
-      name: 'Dense 70B (Q8 High-Bit)',
-      short: '70B Q8',
-      hfId: 'mlx-community/Llama-3.3-70B-Instruct-8bit',
-      gb: 76,
-      activeGb: 76,
-      kvPer1kFp16: 0.32,
-      type: 'llm',
-      color: '#60a5fa',
-      desc: '무손실급 8-bit Dense 70B · 정밀 문장 생성',
-    },
-    {
-      id: 'vlm-72b',
-      name: 'Qwen2.5-VL 72B (VLM Q4)',
-      short: 'VLM 72B',
-      hfId: 'mlx-community/Qwen2.5-VL-72B-Instruct-4bit',
-      gb: 46,
-      activeGb: 46,
-      kvPer1kFp16: 0.34,
-      type: 'vlm',
-      color: '#818cf8',
-      desc: '비전-언어 멀티모달 · UI/문서/차트 분석',
-    },
-    {
-      id: 'flux-controlnet',
-      name: 'Flux.1 Dev + ControlNet',
-      short: 'Flux+CN',
-      hfId: 'ComfyUI/flux1-dev',
-      gb: 24,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'image',
-      color: '#b388ff',
-      desc: '서브 이미지 생성 상주 파이프라인 (ComfyUI MPS)',
-    },
-    {
-      id: 'sdxl-turbo',
-      name: 'SDXL + IP-Adapter + LoRA',
-      short: 'SDXL Pipe',
-      hfId: 'ComfyUI/sdxl-base',
-      gb: 16,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'image',
-      color: '#c084fc',
-      desc: '초고속 서브 이미지 생성 (경량 상주)',
-    },
-    {
-      id: 'embed-rerank',
-      name: 'BGE-M3 Embed + Reranker',
-      short: 'Embed/Rerank',
-      hfId: 'BAAI/bge-m3',
-      gb: 4,
-      activeGb: 0,
-      kvPer1kFp16: 0,
-      type: 'util',
-      color: '#10f5a0',
-      desc: '로컬 RAG 임베딩 & 리랭킹 상시 서비스',
-    },
-  ];
-
   App.modules['memory-tetris'] = {
     render(container) {
-      let catalog = [...defaultCatalog];
-      let activeIds = ['qwen3-235b', 'flux-controlnet', 'embed-rerank'];
+      let catalog = [...App.MODEL_CATALOG];
+      let activeIds = [...(App.state.activeModelIds || ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'])];
       let wiredLimitGB = App.state.wiredLimitGB || 224;
       let osReserveGB = App.state.osReserveGB || 18;
       let contextIdx = 2; // 32K
@@ -2091,27 +2436,28 @@ window.ClusterApp = window.ClusterApp || {};
 
       container.innerHTML = `
         <div class="space-y-6">
-          <!-- Header & Presets -->
+          <!-- Header & 2026 Squad Presets -->
           <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
             <div>
-              <div class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE A // 256GB Unified Memory Tetris Lab</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE A // 256GB Unified Memory Tetris Lab</span>
+                <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 font-mono text-[10px] font-bold text-cyan-300">2026 MODEL LINEUP</span>
+              </div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">256GB 통합 메모리 '테트리스' 시뮬레이터</h2>
-              <p class="text-sm text-slate-400 mt-1">1셀 = 1GB 정밀 매트릭스 위에 모델을 배치(클릭 또는 드래그)하고 컨텍스트·KV 정밀도·<code class="text-amber-300">wired_limit</code> 한계선을 실시간 테스트하세요.</p>
+              <p class="text-sm text-slate-400 mt-1">1셀 = 1GB 정밀 매트릭스 위에 2026 최신 MoE·VLM·이미지 모델을 배치하고 컨텍스트·KV 정밀도·<code class="text-amber-300">wired_limit</code> 한계선을 실시간 테스트하세요.</p>
             </div>
 
-            <div class="flex flex-wrap gap-2">
-              <button data-mt-preset="coding-flux" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-cyan-500/20 border-cyan-400/50 text-cyan-200 hover:bg-cyan-500/30 transition cursor-pointer">
-                ⚡ 코딩 에이전트 + 서브 Flux
-              </button>
-              <button data-mt-preset="moe-max" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 transition cursor-pointer">
-                🧠 초대형 MoE 풀파워
-              </button>
-              <button data-mt-preset="multi-vlm" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 transition cursor-pointer">
-                👁️ 멀티 에이전트 + VLM
-              </button>
-              <button data-mt-preset="oom-stress" class="mt-preset-btn px-3 py-2 rounded-xl text-xs font-semibold border bg-red-500/15 border-red-400/40 text-red-300 hover:bg-red-500/25 transition cursor-pointer">
-                💥 OOM 스트레스 (128K)
-              </button>
+            <div class="flex flex-wrap gap-1.5">
+              ${App.RECOMMENDED_SQUADS.map((sq, idx) => {
+                const isStress = sq.id === 'extreme-397b-stress';
+                return `<button data-mt-squad="${sq.id}" class="mt-preset-btn px-2.5 py-2 rounded-xl text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap ${
+                  isStress
+                    ? 'bg-red-500/15 border-red-400/40 text-red-300 hover:bg-red-500/25'
+                    : idx === 0
+                    ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200 hover:bg-cyan-500/30'
+                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                }">${sq.name}</button>`;
+              }).join('')}
             </div>
           </div>
 
@@ -2119,17 +2465,17 @@ window.ClusterApp = window.ClusterApp || {};
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="glass-card rounded-2xl p-4">
               <div class="font-mono text-[10px] text-slate-400 uppercase">FREE VRAM (WIRED HEADROOM)</div>
-              <div id="mt-kpi-free" class="font-mono text-2xl font-bold text-emerald-300 mt-1 tabular-nums">56 GB</div>
-              <div id="mt-kpi-used-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">AI 168 GB / Wired 224 GB</div>
+              <div id="mt-kpi-free" class="font-mono text-2xl font-bold text-emerald-300 mt-1 tabular-nums">80 GB</div>
+              <div id="mt-kpi-used-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">AI 144 GB / Wired 224 GB</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
-              <div class="font-mono text-[10px] text-slate-400 uppercase">ESTIMATED DECODE SPEED</div>
-              <div id="mt-kpi-tps" class="font-mono text-2xl font-bold text-cyan-300 mt-1 tabular-nums">56.4 tok/s</div>
-              <div id="mt-kpi-tps-formula" class="font-mono text-[10px] text-slate-400 mt-0.5 truncate tabular-nums">1228 GB/s ÷ 17.0GB × 0.78</div>
+              <div class="font-mono text-[10px] text-slate-400 uppercase">PRIMARY DECODE SPEED</div>
+              <div id="mt-kpi-tps" class="font-mono text-2xl font-bold text-cyan-300 mt-1 tabular-nums">112.4 tok/s</div>
+              <div id="mt-kpi-tps-formula" class="font-mono text-[10px] text-slate-400 mt-0.5 truncate tabular-nums">1228 GB/s ÷ 8.5GB × 0.78</div>
             </div>
             <div class="glass-card rounded-2xl p-4">
               <div class="font-mono text-[10px] text-slate-400 uppercase">DYNAMIC KV CACHE FOOTPRINT</div>
-              <div id="mt-kpi-kv" class="font-mono text-2xl font-bold text-sky-300 mt-1 tabular-nums">8 GB</div>
+              <div id="mt-kpi-kv" class="font-mono text-2xl font-bold text-sky-300 mt-1 tabular-nums">6 GB</div>
               <div id="mt-kpi-kv-sub" class="font-mono text-[11px] text-slate-400 mt-0.5 tabular-nums">32K Context · Q8 Precision</div>
             </div>
             <div id="mt-status-card" class="glass-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10">
@@ -2153,7 +2499,7 @@ window.ClusterApp = window.ClusterApp || {};
             </button>
           </div>
 
-          <!-- Main 12-Col Workspace: Left Tetris Grid, Right Palette & Controls -->
+          <!-- Main 12-Col Workspace -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             <!-- Left 7 Cols: 256GB Interactive Matrix + Stacked Bar -->
             <div class="xl:col-span-7 glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
@@ -2168,7 +2514,6 @@ window.ClusterApp = window.ClusterApp || {};
               <!-- Grid + Scale Axis Wrapper -->
               <div id="mt-dropzone" class="relative rounded-2xl bg-[#05080f] border border-white/10 p-3 sm:p-4 transition-colors">
                 <div class="flex gap-2.5 items-stretch">
-                  <!-- Y-Axis GB Markers -->
                   <div class="flex flex-col justify-between font-mono text-[10px] text-slate-500 text-right pr-1 select-none tabular-nums w-9 shrink-0">
                     <span>256G</span>
                     <span>192G</span>
@@ -2177,10 +2522,8 @@ window.ClusterApp = window.ClusterApp || {};
                     <span>0G</span>
                   </div>
 
-                  <!-- 16x16 Interactive Tetris Grid + Wired Limit Line -->
                   <div class="relative flex-1" id="mt-grid-wrap">
                     <div id="mt-grid" class="tetris-grid"></div>
-                    <!-- Wired Limit Draggable Line -->
                     <div id="mt-wired-line" class="wired-limit-line" style="bottom: 87.5%;">
                       <div id="mt-wired-handle" class="wired-limit-handle" title="위아래로 드래그하여 iogpu.wired_limit_mb 조절">
                         ⇅ wired_limit: <span id="mt-wired-line-val">224GB (87.5%)</span>
@@ -2189,20 +2532,18 @@ window.ClusterApp = window.ClusterApp || {};
                   </div>
                 </div>
 
-                <!-- Overflow SWAP Strip (only visible when > 256GB) -->
                 <div id="mt-overflow-strip" class="hidden mt-3 rounded-xl bg-red-500/15 border border-red-500/50 p-2.5 flex items-center justify-between">
                   <span class="font-mono text-xs font-bold text-red-300">🚨 SSD SWAP OVERFLOW (256GB 초과분)</span>
                   <span id="mt-overflow-gb" class="font-mono text-xs font-bold text-red-200 tabular-nums">+0 GB</span>
                 </div>
 
-                <!-- Legend -->
                 <div id="mt-legend" class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-white/10 font-mono text-[11px]"></div>
               </div>
 
               <!-- Baseline-Compatible Stacked Bar + Copyable sysctl Command -->
               <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span id="mt-bar-summary" class="text-emerald-300 font-bold tabular-nums">총 점유: 186 / 256 GB</span>
+                  <span id="mt-bar-summary" class="text-emerald-300 font-bold tabular-nums">총 점유: 162 / 256 GB</span>
                   <div class="flex items-center gap-2">
                     <code id="mt-sysctl-cmd" class="text-amber-300 bg-amber-500/10 border border-amber-400/25 px-2.5 py-1 rounded-lg text-[11px]">sudo sysctl iogpu.wired_limit_mb=229376</code>
                     <button id="mt-copy-sysctl" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-[11px] text-white cursor-pointer transition">복사</button>
@@ -2212,13 +2553,11 @@ window.ClusterApp = window.ClusterApp || {};
               </div>
             </div>
 
-            <!-- Right 5 Cols: Dynamic Sliders + Model Palette + Custom Adder -->
+            <!-- Right 5 Cols: Dynamic Sliders + 2026 Model Palette + Custom Adder -->
             <div class="xl:col-span-5 space-y-4">
-              <!-- Dynamic Runtime Controls -->
               <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="font-mono text-[11px] text-amber-300 font-bold uppercase">DYNAMIC RUNTIME PARAMETERS</div>
 
-                <!-- Context Length -->
                 <div class="space-y-2">
                   <div class="flex justify-between items-center text-xs">
                     <span class="text-slate-300 font-semibold">컨텍스트 길이 (Context Window)</span>
@@ -2230,7 +2569,6 @@ window.ClusterApp = window.ClusterApp || {};
                   </div>
                 </div>
 
-                <!-- KV Cache Precision Toggle -->
                 <div class="space-y-2">
                   <div class="flex justify-between items-center text-xs">
                     <span class="text-slate-300 font-semibold">KV Cache 양자화 정밀도</span>
@@ -2243,7 +2581,6 @@ window.ClusterApp = window.ClusterApp || {};
                   </div>
                 </div>
 
-                <!-- Wired Limit & OS Reserve Sliders -->
                 <div class="space-y-3 pt-2 border-t border-white/10">
                   <div class="space-y-1.5">
                     <div class="flex justify-between items-center gap-2 font-mono text-[11px]">
@@ -2262,20 +2599,23 @@ window.ClusterApp = window.ClusterApp || {};
                 </div>
               </div>
 
-              <!-- Model Block Palette -->
+              <!-- 2026 Model Block Palette -->
               <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
-                <div class="flex items-center justify-between">
-                  <div class="font-mono text-[11px] text-cyan-300 font-bold uppercase">MODEL BLOCK PALETTE (클릭/드래그 배치)</div>
-                  <button id="mt-clear-btn" class="font-mono text-[10px] text-slate-400 hover:text-red-300 transition cursor-pointer">모두 비우기</button>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-mono text-[11px] text-cyan-300 font-bold uppercase">2026 MODEL BLOCK PALETTE (클릭/드래그)</div>
+                  <div class="flex items-center gap-2">
+                    <button id="mt-jump-arsenal" class="font-mono text-[10px] text-emerald-300 hover:underline cursor-pointer">상세 스펙 F →</button>
+                    <button id="mt-clear-btn" class="font-mono text-[10px] text-slate-400 hover:text-red-300 transition cursor-pointer">비우기</button>
+                  </div>
                 </div>
-                <div id="mt-palette" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                <div id="mt-palette" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[340px] overflow-y-auto pr-0.5"></div>
 
                 <!-- Add Custom Model Block -->
                 <div class="pt-3 border-t border-white/10 space-y-2.5">
                   <div class="font-mono text-[10px] text-emerald-300 font-bold uppercase">+ 커스텀 모델 블록 추가</div>
                   <div class="grid grid-cols-12 gap-2">
-                    <input id="mt-custom-name" type="text" placeholder="모델명 (예: Llama-4-Scout)" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:border-cyan-400 outline-none" />
-                    <input id="mt-custom-gb" type="number" min="2" max="220" value="32" title="총 가중치 GB" class="col-span-2 px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white text-center outline-none" />
+                    <input id="mt-custom-name" type="text" placeholder="모델명 (예: Qwen4-70B-Q4)" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:border-cyan-400 outline-none" />
+                    <input id="mt-custom-gb" type="number" min="2" max="220" value="36" title="총 가중치 GB" class="col-span-2 px-2 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-xs text-white text-center outline-none" />
                     <select id="mt-custom-type" class="col-span-2 px-1.5 py-1.5 rounded-lg bg-black/50 border border-white/15 font-mono text-[11px] text-slate-200 outline-none">
                       <option value="llm">LLM</option>
                       <option value="image">IMG</option>
@@ -2296,11 +2636,10 @@ window.ClusterApp = window.ClusterApp || {};
       const wiredHandle = container.querySelector('#mt-wired-handle');
       const dropzone = container.querySelector('#mt-dropzone');
 
-      // Pre-build 256 grid cells (index 0 = top-left cell #255, index 255 = bottom-right cell #0 so blocks stack bottom-up)
       const cellEls = [];
       for (let r = 0; r < 16; r++) {
         for (let c = 0; c < 16; c++) {
-          const gbIdx = (15 - r) * 16 + c; // 0 at bottom-left, 255 at top-right
+          const gbIdx = (15 - r) * 16 + c;
           const cell = document.createElement('div');
           cell.className = 'tetris-cell';
           cell.dataset.gb = gbIdx;
@@ -2313,12 +2652,20 @@ window.ClusterApp = window.ClusterApp || {};
         }
       }
 
+      function syncKvBtns() {
+        container.querySelectorAll('.mt-kv-btn').forEach((b) => {
+          const on = b.dataset.kv === kvPrec;
+          b.className = on
+            ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
+            : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
+        });
+      }
+
       function computeAndRender() {
         const ctxK = CONTEXT_STEPS[contextIdx];
         const kvInfo = KV_PREC[kvPrec];
         const activeModels = activeIds.map((id) => catalog.find((m) => m.id === id)).filter(Boolean);
 
-        // Calculate weights and dynamic KV cache across loaded LLM/VLM models
         let modelGB = 0;
         let kvGBFloat = 0;
         let primaryLlm = null;
@@ -2337,37 +2684,29 @@ window.ClusterApp = window.ClusterApp || {};
         const freeWiredGB = wiredLimitGB - totalAiGB;
         const overflowGB = Math.max(0, totalSystemGB - TOTAL_GB);
 
-        // Determine status
         let status = 'safe';
         if (totalSystemGB > TOTAL_GB) status = 'oom';
         else if (totalAiGB > wiredLimitGB) status = 'wired_warn';
 
-        // Estimate tok/s based on M5 Ultra 1,228 GB/s bandwidth
         let estTps = 0;
         let formulaText = 'LLM 모델 미탑재';
         if (primaryLlm) {
-          const activeReadGB = Math.max(2, primaryLlm.activeGb + kvGB * 0.35);
+          const activeReadGB = Math.max(2, primaryLlm.activeGb + kvGB * 0.3);
           const eff = ctxK >= 64 ? 0.72 : 0.78;
           let rawTps = (BANDWIDTH_GBS / activeReadGB) * eff;
           if (status === 'wired_warn') rawTps *= 0.54;
           if (status === 'oom') rawTps *= 0.11;
           estTps = Math.max(0.8, Math.min(185, rawTps));
-          formulaText = `${BANDWIDTH_GBS} GB/s ÷ ${activeReadGB.toFixed(1)}GB × ${eff}${status === 'wired_warn' ? ' × 0.54(Paging)' : status === 'oom' ? ' × 0.11(SWAP!)' : ''}`;
+          formulaText = `${primaryLlm.short}: ${BANDWIDTH_GBS} ÷ ${activeReadGB.toFixed(1)}GB × ${eff}${status === 'wired_warn' ? ' × 0.54(Paging)' : status === 'oom' ? ' × 0.11(SWAP!)' : ''}`;
         }
 
-        // Paint 256 cells
-        // Bottom-up: [0 .. totalAiGB) = AI models + KV Cache
-        // Top-down: [256 - osReserveGB .. 256) = macOS Reserve
         const cellMeta = new Array(TOTAL_GB).fill(null);
-
-        // First mark OS Reserve from top (255 downward)
         for (let i = TOTAL_GB - osReserveGB; i < TOTAL_GB; i++) {
           if (i >= 0 && i < TOTAL_GB) {
             cellMeta[i] = { owner: `macOS 시스템 기본 점유 (${osReserveGB}GB)`, kind: 'os' };
           }
         }
 
-        // Stack AI models bottom-up
         let cursor = 0;
         activeModels.forEach((m) => {
           for (let k = 0; k < m.gb; k++) {
@@ -2384,7 +2723,6 @@ window.ClusterApp = window.ClusterApp || {};
           }
         });
 
-        // Stack KV Cache on top of model weights
         for (let k = 0; k < kvGB; k++) {
           if (cursor < TOTAL_GB) {
             const collidingOs = cellMeta[cursor] && cellMeta[cursor].kind === 'os';
@@ -2431,7 +2769,6 @@ window.ClusterApp = window.ClusterApp || {};
           }
         }
 
-        // Update Wired Limit line position
         const wiredPct = (wiredLimitGB / TOTAL_GB) * 100;
         wiredLineEl.style.bottom = `${wiredPct}%`;
         container.querySelector('#mt-wired-line-val').textContent = `${wiredLimitGB}GB (${wiredPct.toFixed(1)}%)`;
@@ -2440,9 +2777,8 @@ window.ClusterApp = window.ClusterApp || {};
         container.querySelector('#mt-ctx-val').textContent = `${ctxK}K tokens`;
         container.querySelector('#mt-kv-note').textContent = kvInfo.badge;
 
-        // Update KPIs
         const freeEl = container.querySelector('#mt-kpi-free');
-        freeEl.textContent = freeWiredGB >= 0 ? `${freeWiredGB} GB` : `${freeWiredGB} GB`;
+        freeEl.textContent = `${freeWiredGB} GB`;
         freeEl.className = `font-mono text-2xl font-bold mt-1 tabular-nums ${
           status === 'oom' ? 'text-red-400' : status === 'wired_warn' ? 'text-amber-300' : 'text-emerald-300'
         }`;
@@ -2458,7 +2794,6 @@ window.ClusterApp = window.ClusterApp || {};
         container.querySelector('#mt-kpi-kv').textContent = `${kvGB} GB`;
         container.querySelector('#mt-kpi-kv-sub').textContent = `${ctxK}K Context · ${kvInfo.label} Precision`;
 
-        // Status Card & Alert Banner
         const statusCard = container.querySelector('#mt-status-card');
         const statusBadge = container.querySelector('#mt-status-badge');
         const statusSub = container.querySelector('#mt-status-sub');
@@ -2500,7 +2835,6 @@ window.ClusterApp = window.ClusterApp || {};
           overflowStrip.classList.add('hidden');
         }
 
-        // Legend
         const legendItems = [
           ...activeModels.map((m) => `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/5 border border-white/10"><span class="w-2.5 h-2.5 rounded-sm" style="background:${m.color}"></span>${m.short} ${m.gb}G</span>`),
           kvGB > 0 ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>KV ${kvGB}G</span>` : '',
@@ -2508,7 +2842,6 @@ window.ClusterApp = window.ClusterApp || {};
         ];
         container.querySelector('#mt-legend').innerHTML = legendItems.join('');
 
-        // Baseline-Compatible Stacked Bar & sysctl command
         const wiredMB = wiredLimitGB * 1024;
         container.querySelector('#mt-sysctl-cmd').textContent = `sudo sysctl iogpu.wired_limit_mb=${wiredMB}`;
         container.querySelector('#mt-bar-summary').textContent =
@@ -2528,16 +2861,17 @@ window.ClusterApp = window.ClusterApp || {};
           .map(
             (s) =>
               `<div class="h-full rounded-md transition-all duration-300 flex items-center justify-center overflow-hidden px-1" style="width:${(s.gb / denom) * 100}%;background:${s.color}">${
-                s.gb >= 18 ? `<span class="font-mono text-[10px] font-bold text-slate-950 truncate">${s.label}</span>` : ''
+                s.gb >= 22 ? `<span class="font-mono text-[10px] font-bold text-slate-950 truncate">${s.label}</span>` : ''
               }</div>`
           )
           .join('');
 
-        // Render Palette
+        // Render 2026 Model Palette
         const paletteEl = container.querySelector('#mt-palette');
         paletteEl.innerHTML = catalog
           .map((m) => {
             const on = activeIds.includes(m.id);
+            const tpsTag = m.activeGb > 0 ? `${App.calcModelTps(m, 4)} t/s` : m.quant;
             return `
               <div draggable="true" data-model-id="${m.id}" class="mt-model-card group rounded-xl p-2.5 border transition cursor-pointer select-none ${
                 on
@@ -2547,12 +2881,12 @@ window.ClusterApp = window.ClusterApp || {};
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${m.color}"></span>
-                    <span class="text-xs font-bold text-white truncate">${m.name}</span>
+                    <span class="text-xs font-bold text-white truncate">${m.short}</span>
                   </div>
                   <span class="font-mono text-[11px] font-bold shrink-0 tabular-nums ${on ? 'text-cyan-300' : 'text-slate-400'}">${m.gb}G</span>
                 </div>
-                <div class="flex items-center justify-between gap-2 mt-1.5">
-                  <span class="text-[10px] text-slate-400 truncate">${m.desc}</span>
+                <div class="flex items-center justify-between gap-1.5 mt-1">
+                  <span class="font-mono text-[9.5px] text-slate-400 truncate">${m.activeGb > 0 ? `${m.paramsActive} 활성 · ${tpsTag}` : `${m.quant} · ${m.tier || ''}`}</span>
                   <span class="font-mono text-[10px] font-bold shrink-0 ${on ? 'text-emerald-300' : 'text-slate-500'}">${on ? '✓ 상주' : '+ 추가'}</span>
                 </div>
               </div>
@@ -2572,17 +2906,18 @@ window.ClusterApp = window.ClusterApp || {};
           });
         });
 
-        // Sync to Global ClusterStore (HUD + Prompt X-Ray + D-Day Builder)
+        // Sync to Global Store
         App.updateState(
           {
             wiredLimitGB,
             osReserveGB,
             totalUsedGB: totalSystemGB,
             kvCacheGB: kvGB,
-            estimatedTps: primaryLlm ? Number(estTps.toFixed(1)) : 60.0,
+            estimatedTps: primaryLlm ? Number(estTps.toFixed(1)) : 112.4,
             memoryStatus: status,
-            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3-235B-A22B-4bit',
-            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3-235B-A22B-4bit',
+            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3.5-122B-A10B (MoE 4-bit)',
+            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3.5-122B-A10B-4bit',
+            activeModelIds: [...activeIds],
             hasSubImageModel: activeModels.some((m) => m.type === 'image'),
             contextK: ctxK,
             kvPrecision: kvPrec,
@@ -2590,6 +2925,40 @@ window.ClusterApp = window.ClusterApp || {};
           'memory:update'
         );
       }
+
+      // Cross-module API: Load a Squad or Toggle a Model from Module F / Command Palette
+      function applySquad(squadId) {
+        const sq = App.RECOMMENDED_SQUADS.find((x) => x.id === squadId);
+        if (!sq) return;
+        activeIds = [...sq.ids];
+        contextIdx = sq.ctx;
+        kvPrec = sq.kv;
+        wiredLimitGB = sq.wired;
+        container.querySelector('#mt-ctx-slider').value = sq.ctx;
+        container.querySelector('#mt-wired-slider').value = sq.wired;
+        syncKvBtns();
+        computeAndRender();
+      }
+
+      App.on('tetris:load-squad', ({ squadId, navigate = true }) => {
+        applySquad(squadId);
+        if (navigate) App.navigateTo('memory-tetris');
+        const sq = App.RECOMMENDED_SQUADS.find((x) => x.id === squadId);
+        if (sq) App.showToast(`${sq.name} 스쿼드를 256GB 메모리에 적재했습니다!`, 'emerald');
+      });
+
+      App.on('tetris:add-model', ({ modelId, solo = false, navigate = true }) => {
+        const m = catalog.find((x) => x.id === modelId);
+        if (!m) return;
+        if (solo) {
+          activeIds = [modelId, 'qwen3-rag-stack'].filter((v, i, a) => a.indexOf(v) === i);
+        } else if (!activeIds.includes(modelId)) {
+          activeIds.push(modelId);
+        }
+        computeAndRender();
+        if (navigate) App.navigateTo('memory-tetris');
+        App.showToast(`${m.short} (${m.gb}GB) 모델을 256GB 메모리에 배치했습니다!`, 'cyan');
+      });
 
       // Dropzone support
       dropzone.addEventListener('dragover', (e) => {
@@ -2641,12 +3010,7 @@ window.ClusterApp = window.ClusterApp || {};
       container.querySelectorAll('.mt-kv-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           kvPrec = btn.dataset.kv;
-          container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-            const on = b.dataset.kv === kvPrec;
-            b.className = on
-              ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-              : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-          });
+          syncKvBtns();
           computeAndRender();
         });
       });
@@ -2666,6 +3030,8 @@ window.ClusterApp = window.ClusterApp || {};
         computeAndRender();
       });
 
+      container.querySelector('#mt-jump-arsenal').addEventListener('click', () => App.navigateTo('model-arsenal'));
+
       container.querySelector('#mt-copy-sysctl').addEventListener('click', () => {
         App.copyText(`sudo sysctl iogpu.wired_limit_mb=${wiredLimitGB * 1024}`, 'sysctl 명령어가 복사되었습니다!');
       });
@@ -2674,13 +3040,7 @@ window.ClusterApp = window.ClusterApp || {};
         kvPrec = 'q4';
         wiredLimitGB = 232;
         container.querySelector('#mt-wired-slider').value = 232;
-        container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-          const on = b.dataset.kv === 'q4';
-          b.className = on
-            ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-            : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-        });
-        // If still over 256GB, drop last non-primary model
+        syncKvBtns();
         const ctxK = CONTEXT_STEPS[contextIdx];
         while (activeIds.length > 1) {
           const sum = activeIds.reduce((acc, id) => {
@@ -2699,7 +3059,7 @@ window.ClusterApp = window.ClusterApp || {};
         const nameInput = container.querySelector('#mt-custom-name');
         const gbInput = container.querySelector('#mt-custom-gb');
         const typeInput = container.querySelector('#mt-custom-type');
-        const name = nameInput.value.trim() || `Custom Model #${catalog.length - defaultCatalog.length + 1}`;
+        const name = nameInput.value.trim() || `Custom Model #${catalog.length - App.MODEL_CATALOG.length + 1}`;
         const gb = Math.max(2, Math.min(220, Number(gbInput.value) || 24));
         const type = typeInput.value;
         const id = 'custom-' + Date.now();
@@ -2707,12 +3067,17 @@ window.ClusterApp = window.ClusterApp || {};
         catalog.push({
           id,
           name: `${name} (Custom)`,
-          short: name.slice(0, 12),
+          short: name.slice(0, 14),
+          vendor: 'Custom',
           hfId: `local/${name.toLowerCase().replace(/\s+/g, '-')}`,
+          paramsTotal: `${gb}GB`,
+          paramsActive: type === 'llm' ? `${Math.round(gb * 0.45)}GB` : '0',
+          quant: 'Custom',
           gb,
-          activeGb: type === 'llm' ? Math.round(gb * 0.6) : 0,
-          kvPer1kFp16: type === 'llm' ? 0.26 : 0,
+          activeGb: type === 'llm' ? Math.round(gb * 0.45) : 0,
+          kvPer1kFp16: type === 'llm' ? 0.22 : 0,
           type,
+          tier: 'CUSTOM',
           color: colors[type] || '#34d399',
           desc: `사용자 커스텀 ${type.toUpperCase()} 블록`,
         });
@@ -2722,32 +3087,8 @@ window.ClusterApp = window.ClusterApp || {};
         App.showToast(`${name} (${gb}GB) 블록이 추가되었습니다.`, 'emerald');
       });
 
-      // Presets
-      const presets = {
-        'coding-flux': { ids: ['qwen3-235b', 'flux-controlnet', 'embed-rerank'], ctx: 2, kv: 'q8', wired: 224 },
-        'moe-max': { ids: ['deepseek-r1', 'embed-rerank'], ctx: 3, kv: 'q8', wired: 228 },
-        'multi-vlm': { ids: ['dense-70b-q8', 'vlm-72b', 'flux-controlnet', 'embed-rerank'], ctx: 2, kv: 'q8', wired: 226 },
-        'oom-stress': { ids: ['deepseek-r1', 'dense-70b-q8', 'flux-controlnet'], ctx: 4, kv: 'fp16', wired: 224 },
-      };
-
       container.querySelectorAll('.mt-preset-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const p = presets[btn.dataset.mtPreset];
-          if (!p) return;
-          activeIds = [...p.ids];
-          contextIdx = p.ctx;
-          kvPrec = p.kv;
-          wiredLimitGB = p.wired;
-          container.querySelector('#mt-ctx-slider').value = p.ctx;
-          container.querySelector('#mt-wired-slider').value = p.wired;
-          container.querySelectorAll('.mt-kv-btn').forEach((b) => {
-            const on = b.dataset.kv === kvPrec;
-            b.className = on
-              ? 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-sky-500/20 border-sky-400/60 text-sky-200 transition cursor-pointer'
-              : 'mt-kv-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 transition cursor-pointer';
-          });
-          computeAndRender();
-        });
+        btn.addEventListener('click', () => applySquad(btn.dataset.mtSquad));
       });
 
       computeAndRender();
@@ -2800,7 +3141,7 @@ window.ClusterApp = window.ClusterApp || {};
       prefillMissMs: 880,
       prefillHitMs: 120,
       imageMs: 3400,
-      desc: 'M5U에서 대형 LLM 프롬프트 생성 후 동일 메모리 상주 Flux(ComfyUI)로 1024px 렌더링',
+      desc: 'M5U에서 2026 LLM 프롬프트 생성 후 동일 메모리 상주 FLUX.2 / Qwen-Image-2.1로 1024px 렌더링',
     },
   };
 
@@ -2859,7 +3200,7 @@ window.ClusterApp = window.ClusterApp || {};
               <div class="space-y-1.5">
                 <div class="flex justify-between font-mono text-[10px] text-slate-400 uppercase">
                   <span>애니메이션 배속</span>
-                  <span id="xr-synced-tps" class="text-cyan-300 tabular-nums">M5U 연동: ${App.state.estimatedTps} tok/s</span>
+                  <span id="xr-synced-tps" class="text-cyan-300 tabular-nums truncate">연동: ${App.state.primaryModelName.split(' ')[0]} · ${App.state.estimatedTps} tok/s</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5">
                   <button data-xr-spd="0.6" class="xr-spd-btn py-2 rounded-xl font-mono text-xs font-bold border bg-white/5 border-white/10 text-slate-300 cursor-pointer">0.6× 정밀</button>
@@ -2934,7 +3275,7 @@ window.ClusterApp = window.ClusterApp || {};
           { id: 'decode', label: `M5U Token Decode (${sc.outputTok} tok @ ${tps.toFixed(1)} tok/s)`, ms: decodeMs, visualMs: Math.max(550, decodeMs * 0.35), color: '#00e5ff', nodeFrom: 3, nodeTo: 0 },
         ];
         if (imgMs > 0) {
-          stages.push({ id: 'img', label: 'M5U Sub Image Gen (ComfyUI Flux 1024px)', ms: imgMs, visualMs: imgMs * 0.45, color: '#b388ff', nodeFrom: 3, nodeTo: 3 });
+          stages.push({ id: 'img', label: 'M5U Sub Image Gen (FLUX.2 / Qwen-Image-2.1)', ms: imgMs, visualMs: imgMs * 0.45, color: '#b388ff', nodeFrom: 3, nodeTo: 3 });
         }
 
         let accMs = 0;
@@ -3397,9 +3738,9 @@ window.ClusterApp = window.ClusterApp || {};
       container.querySelector('#xr-send-btn').addEventListener('click', () => startSimulation('single'));
       container.querySelector('#xr-race-btn').addEventListener('click', () => startSimulation('race'));
 
-      App.on('memory:update', ({ estimatedTps }) => {
+      App.on('memory:update', ({ estimatedTps, primaryModelName }) => {
         const el = container.querySelector('#xr-synced-tps');
-        if (el) el.textContent = `M5U 연동: ${estimatedTps} tok/s`;
+        if (el) el.textContent = `연동: ${(primaryModelName || 'Qwen3.5').split(' ')[0]} · ${estimatedTps} tok/s`;
       });
 
       // Initial preview waterfall & idle canvas
@@ -3420,13 +3761,13 @@ window.ClusterApp = window.ClusterApp || {};
 (function (App) {
   const API_PRESETS = {
     flagship: {
-      label: '플래그십 API (Opus / GPT-Pro / Gemini Pro)',
+      label: '플래그십 API (Claude Opus 4.6 / GPT-5 / Gemini Pro)',
       inUsd: 5.0,
       outUsd: 25.0,
       imgUsd: 0.045,
     },
     mid: {
-      label: '미들티어 API (Sonnet / GPT-4o급)',
+      label: '미들티어 API (Claude Sonnet 4.6 / GPT-5-Mini급)',
       inUsd: 3.0,
       outUsd: 15.0,
       imgUsd: 0.03,
@@ -5023,7 +5364,7 @@ window.ClusterApp = window.ClusterApp || {};
     m5: [
       { id: 'mlx', name: 'MLX Server (mlx-lm / mlx-vlm)', svgLabel: 'MLX Server (LM/VLM)', port: ':8080', desc: 'Apple Silicon 네이티브 초고속 추론 API', defaultOn: true },
       { id: 'llamacpp', name: 'llama.cpp Server (GGUF)', svgLabel: 'llama.cpp GGUF', port: ':8081', desc: 'GGUF 양자화 모델 병행/백업 런타임', defaultOn: false },
-      { id: 'comfyui', name: 'ComfyUI (Apple MPS)', svgLabel: 'ComfyUI (MPS)', port: ':8188', desc: 'Flux / SDXL 서브 이미지 생성 서버', defaultOn: true },
+      { id: 'comfyui', name: 'ComfyUI (FLUX.2 / Qwen-Image-2.1)', svgLabel: 'ComfyUI (MPS)', port: ':8188', desc: 'FLUX.2 · Qwen-Image-2.1 GGUF 서브 이미지 서버', defaultOn: true },
       { id: 'wired', name: 'iogpu.wired_limit_mb 영구 튜닝', svgLabel: 'wired_limit LaunchD', port: 'sysctl', desc: 'LaunchDaemon으로 부팅 시 GPU 상한 자동 해금', defaultOn: true },
       { id: 'pmset', name: 'Headless 전원 / SSH / 화면공유', svgLabel: 'Headless pmset/SSH', port: ':22', desc: 'pmset 절전 차단 + 정전 자동재시작 + WoL', defaultOn: true },
       { id: 'static10g', name: '10GbE 고정 IP (192.168.0.50)', svgLabel: '10GbE Static IP', port: '10GbE', desc: '유선 10GbE 인터페이스 고정 IPv4 바인딩', defaultOn: true },
@@ -5038,7 +5379,7 @@ window.ClusterApp = window.ClusterApp || {};
     m4: [
       { id: 'tsClient', name: 'Tailscale Client + MagicDNS', svgLabel: 'Tailscale Client', port: 'Tailnet', desc: '외출 시 자동 암호화 터널링 (m1-gw.tailnet)', defaultOn: true },
       { id: 'ideEnv', name: 'OpenAI 호환 환경변수 & IDE 연동', svgLabel: 'IDE / OpenAI SDK', port: 'SDK', desc: 'Cursor / Claude Code / Python SDK 엔드포인트', defaultOn: true },
-      { id: 'offline', name: 'Ollama / MLX 오프라인 비상 폴백', svgLabel: 'Offline 14B Q4', port: ':11434', desc: '비행기·단절 시 24GB 자체 14B Q4 모델 구동', defaultOn: true },
+      { id: 'offline', name: 'MLX / Ollama 오프라인 비상 (Gemma-4 / Qwen3.5)', svgLabel: 'Offline MoE 4-bit', port: ':11434', desc: '비행기·단절 시 24GB 자체 Gemma-4-26B-A4B (42 tok/s)', defaultOn: true },
     ],
   };
 
@@ -5175,9 +5516,10 @@ window.ClusterApp = window.ClusterApp || {};
       function generateScripts() {
         const wiredGB = App.state.wiredLimitGB || 224;
         const wiredMB = wiredGB * 1024;
-        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3-235B-A22B-4bit';
+        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3.5-122B-A10B-4bit';
         const m5Ip = '192.168.0.50';
         const m1Host = enabled.tsClient && enabled.tsRouter ? 'm1-gw.tailnet' : '192.168.0.10';
+        const hasCoderActive = (App.state.activeModelIds || []).includes('qwen3-coder-next');
 
         // 1. setup_m5_ultra.sh
         const m5Lines = [
@@ -5282,7 +5624,8 @@ window.ClusterApp = window.ClusterApp || {};
             '  uv venv "$HOME/ai-stack/ComfyUI/.venv" --python 3.12',
             '  uv pip install --python "$HOME/ai-stack/ComfyUI/.venv/bin/python" torch torchvision torchaudio -r "$HOME/ai-stack/ComfyUI/requirements.txt"',
             'fi',
-            'log "ComfyUI ready (:8188). Run with: python main.py --listen 0.0.0.0 --port 8188 --force-fp16"'
+            'log "ComfyUI ready (:8188). Recommended 2026 GGUF weights: FLUX.2-dev / Qwen-Image-2.1"',
+            '# python main.py --listen 0.0.0.0 --port 8188 --highvram'
           );
         }
 
@@ -5393,6 +5736,16 @@ window.ClusterApp = window.ClusterApp || {};
             '      api_key: "sk-local-m5u"',
             '      timeout: 180'
           );
+          if (hasCoderActive && hfModel !== 'mlx-community/Qwen3-Coder-Next-4bit') {
+            yamlLines.push(
+              '  - model_name: local-coder-fast',
+              '    litellm_params:',
+              '      model: openai/mlx-community/Qwen3-Coder-Next-4bit',
+              `      api_base: http://${m5Ip}:8082/v1`,
+              '      api_key: "sk-local-m5u"',
+              '      timeout: 120'
+            );
+          }
         }
         if (enabled.llamacpp) {
           yamlLines.push(
@@ -5467,13 +5820,18 @@ window.ClusterApp = window.ClusterApp || {};
         }
         if (enabled.offline) {
           m4Lines.push(
-            '# 3. Offline / Airplane Emergency Fallback (M4 24GB Local 14B Q4)',
-            'if ! command -v ollama >/dev/null 2>&1; then',
-            '  brew install ollama',
-            'fi',
+            '# 3. Offline / Airplane Emergency Fallback (M4 24GB — 2026 MoE 4-bit @ 40+ tok/s)',
+            '# Option A: MLX Native (Recommended — fastest on M4 120 GB/s)',
+            'command -v uv >/dev/null 2>&1 || brew install uv',
+            'uv tool install mlx-lm || true',
+            '# Start offline server with Gemma-4-26B-A4B (16GB, ~42 tok/s) or Qwen3.5-35B-A3B (19GB, ~48 tok/s):',
+            '# mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit --port 11434',
+            '',
+            '# Option B: Ollama Fallback',
+            'command -v ollama >/dev/null 2>&1 || brew install ollama',
             'brew services start ollama',
-            'ollama pull qwen2.5-coder:14b-instruct-q4_K_M',
-            'echo "[M4] Offline fallback ready at http://127.0.0.1:11434/v1 (~21 tok/s)"'
+            'ollama pull qwen3.5:9b',
+            'echo "[M4] Offline fallback ready at http://127.0.0.1:11434/v1"'
           );
         }
 
@@ -5697,9 +6055,985 @@ window.ClusterApp = window.ClusterApp || {};
 })(window.ClusterApp);
 
 
+/* === modules/modelArsenal.js === */
+// ============================================================================
+// MODULE F: 2026 MODEL ARSENAL & 256GB COMPATIBILITY MATRIX
+// ============================================================================
+(function (App) {
+  const FILTERS = [
+    { id: 'all', label: '전체 보기' },
+    { id: 'best', label: '🥇 256GB 베스트 픽' },
+    { id: 'coding', label: '💻 코딩 에이전트' },
+    { id: 'reasoning', label: '🧠 대형 추론 MoE' },
+    { id: 'vision', label: '👁️ VLM · 이미지' },
+    { id: 'rag', label: '🔍 RAG 임베딩' },
+    { id: 'm4', label: '📱 M4 24GB 오프라인' },
+    { id: 'over256', label: '⛔ 512GB+ 한계 참고' },
+  ];
+
+  const TONE_BADGE = {
+    emerald: 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300',
+    cyan: 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200',
+    amber: 'bg-amber-500/15 border-amber-400/45 text-amber-200',
+    violet: 'bg-violet-500/15 border-violet-400/45 text-violet-200',
+    coral: 'bg-red-500/15 border-red-400/50 text-red-300',
+  };
+
+  App.modules['model-arsenal'] = {
+    render(container) {
+      let curFilter = 'all';
+      let searchQuery = '';
+      let sortBy = 'recommended';
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header -->
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE F // 2026 Open-Weight Model Arsenal</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300">UPDATED 2026</span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">2026 최신 로컬 모델 아스널 & 256GB 호환성 매트릭스</h2>
+              <p class="text-sm text-slate-400 mt-1">Apple Silicon MLX(<code class="text-cyan-300">mlx-community</code>) 기준 256GB M5 Ultra(1,228 GB/s)와 24GB M4 맥북에 최적화된 최신 오픈웨이트 모델 추천 리스트입니다.</p>
+            </div>
+            <button id="ma-go-tetris" class="btn-cta-ink px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 font-mono text-xs shadow-lg hover:brightness-110 transition cursor-pointer shrink-0 whitespace-nowrap">
+              🧱 256GB 메모리 테트리스 열기 →
+            </button>
+          </div>
+
+          <!-- 2026 Recommended One-Click Squads -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-[11px] text-amber-300 font-bold uppercase">2026 RECOMMENDED 256GB SQUAD RECIPES</div>
+                <h3 class="text-base font-bold text-white">목적별 256GB 원클릭 추천 모델 조합 (클릭 시 Module A 메모리 테트리스에 즉시 적재)</h3>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+              ${App.RECOMMENDED_SQUADS.filter((sq) => sq.id !== 'extreme-397b-stress')
+                .map((sq) => {
+                  const pills = sq.ids
+                    .map((id) => App.MODEL_CATALOG.find((m) => m.id === id))
+                    .filter(Boolean)
+                    .map(
+                      (m) =>
+                        `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/50 border border-white/10 font-mono text-[9.5px] text-slate-200"><span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.short}</span>`
+                    )
+                    .join('');
+                  return `
+                    <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                      <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="text-xs font-bold text-white leading-snug">${sq.name}</div>
+                        </div>
+                        <div class="inline-block px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 font-mono text-[10px] font-bold text-cyan-300 tabular-nums">${sq.badge}</div>
+                        <p class="text-[11.5px] text-slate-400 leading-relaxed">${sq.desc}</p>
+                        <div class="flex flex-wrap gap-1 pt-0.5">${pills}</div>
+                      </div>
+                      <button data-load-sq="${sq.id}" class="ma-load-sq-btn w-full py-2 rounded-xl bg-white/10 hover:bg-cyan-500/25 border border-white/15 hover:border-cyan-400/50 font-mono text-[11px] font-bold text-cyan-200 transition cursor-pointer">
+                        ⚡ 이 스쿼드 테트리스에 적재
+                      </button>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Filter + Search + Sort Bar -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-5 overflow-hidden">
+            <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 border-b border-white/10 pb-4 min-w-0">
+              <div class="flex flex-wrap gap-1.5 min-w-0" id="ma-filter-bar">
+                ${FILTERS.map(
+                  (f) =>
+                    `<button data-ma-f="${f.id}" class="ma-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer whitespace-nowrap ${
+                      f.id === curFilter
+                        ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+                        : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                    }">${f.label}</button>`
+                ).join('')}
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <input id="ma-search" type="text" placeholder="모델·벤더·HF ID 검색..." class="w-48 px-3 py-1.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder-slate-500 focus:border-cyan-400 outline-none" />
+                <select id="ma-sort" class="px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/15 font-mono text-xs text-slate-200 outline-none cursor-pointer">
+                  <option value="recommended">추천순</option>
+                  <option value="tps">예상 tok/s 빠른순</option>
+                  <option value="light">메모리 경량순</option>
+                  <option value="heavy">메모리 대형순</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Section 1: M5 Ultra 256GB Model Grid -->
+            <div id="ma-m5-section" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="font-mono text-[11px] text-cyan-300 font-bold uppercase">NODE A // M5 ULTRA 256GB (1,228 GB/S) RECOMMENDED MODELS</div>
+                <span id="ma-m5-count" class="font-mono text-[11px] text-slate-400 tabular-nums">12 models</span>
+              </div>
+              <div id="ma-m5-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Section 2: M4 MacBook 24GB Offline Models -->
+            <div id="ma-m4-section" class="space-y-3 pt-4 border-t border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-[11px] text-amber-300 font-bold uppercase">NODE C // M4 MACBOOK 24GB (120 GB/S) OFFLINE / AIRPLANE PICKS</div>
+                  <div class="text-xs text-slate-400">비행기·외부 인터넷 단절 시 M4 맥북 단독으로 40+ tok/s를 뽑아주는 2026 초경량 MoE 추천</div>
+                </div>
+              </div>
+              <div id="ma-m4-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Section 3: 512GB+ Reference (Transparently Showing 256GB Ceiling) -->
+            <div id="ma-over-section" class="space-y-3 pt-4 border-t border-white/10">
+              <div>
+                <div class="font-mono text-[11px] text-red-400 font-bold uppercase">REFERENCE // 256GB 물리 한계 초과 (512GB+ Mac Studio 전용 모델)</div>
+                <div class="text-xs text-slate-400">아래 초대형 4-bit 모델은 256GB를 초과하므로 스왑 붕괴를 피하기 위해 256GB 대체 스윗스팟 모델을 선택하세요.</div>
+              </div>
+              <div class="w-full min-w-0 overflow-x-auto rounded-2xl border border-red-500/20 bg-black/40">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-white/10 font-mono text-[10.5px] text-slate-400 uppercase bg-black/40">
+                      <th class="py-3 px-3">모델명</th>
+                      <th class="py-3 px-3">파라미터</th>
+                      <th class="py-3 px-3">4-bit 크기</th>
+                      <th class="py-3 px-3">권장 RAM</th>
+                      <th class="py-3 px-3">256GB 대안 & 이유</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/5">
+                    ${App.OVER_256G_REFERENCE.map(
+                      (r) => `
+                        <tr class="hover:bg-white/[0.02]">
+                          <td class="py-3 px-3 font-bold text-red-200">${r.name}</td>
+                          <td class="py-3 px-3 font-mono text-slate-300">${r.params}</td>
+                          <td class="py-3 px-3 font-mono text-red-400 font-bold tabular-nums whitespace-nowrap">~${r.gb4bit} GB</td>
+                          <td class="py-3 px-3 font-mono text-amber-300">${r.reqRam}</td>
+                          <td class="py-3 px-3 text-slate-400">${r.reason}</td>
+                        </tr>
+                      `
+                    ).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function renderLists() {
+        const q = searchQuery.trim().toLowerCase();
+        const loadedIds = App.state.activeModelIds || [];
+
+        const showM5 = curFilter !== 'm4' && curFilter !== 'over256';
+        const showM4 = curFilter === 'all' || curFilter === 'm4';
+        const showOver = curFilter === 'all' || curFilter === 'over256';
+
+        container.querySelector('#ma-m5-section').classList.toggle('hidden', !showM5);
+        container.querySelector('#ma-m4-section').classList.toggle('hidden', !showM4);
+        container.querySelector('#ma-over-section').classList.toggle('hidden', !showOver);
+
+        if (showM5) {
+          let list = App.MODEL_CATALOG.filter((m) => {
+            const matchFilter = curFilter === 'all' || (m.tags && m.tags.includes(curFilter));
+            const matchQuery =
+              !q ||
+              m.name.toLowerCase().includes(q) ||
+              m.vendor.toLowerCase().includes(q) ||
+              m.hfId.toLowerCase().includes(q) ||
+              m.desc.toLowerCase().includes(q);
+            return matchFilter && matchQuery;
+          });
+
+          if (sortBy === 'tps') {
+            list = [...list].sort((a, b) => App.calcModelTps(b) - App.calcModelTps(a));
+          } else if (sortBy === 'light') {
+            list = [...list].sort((a, b) => a.gb - b.gb);
+          } else if (sortBy === 'heavy') {
+            list = [...list].sort((a, b) => b.gb - a.gb);
+          }
+
+          container.querySelector('#ma-m5-count').textContent = `${list.length} models`;
+          const grid = container.querySelector('#ma-m5-grid');
+
+          if (list.length === 0) {
+            grid.innerHTML = `<div class="col-span-full py-10 text-center font-mono text-xs text-slate-500">검색 조건에 맞는 모델이 없습니다.</div>`;
+          } else {
+            grid.innerHTML = list
+              .map((m) => {
+                const isLoaded = loadedIds.includes(m.id);
+                const estTps = App.calcModelTps(m, 4);
+                const memPct = Math.min(100, Math.round((m.gb / 256) * 100));
+                const badgeCls = TONE_BADGE[m.tierTone] || TONE_BADGE.cyan;
+                const cmd =
+                  m.type === 'image'
+                    ? `# ComfyUI MPS GGUF checkpoint: ${m.hfId}\npython main.py --listen 0.0.0.0 --port 8188 --highvram`
+                    : `mlx_lm.server --model ${m.hfId} --host 0.0.0.0 --port 8080`;
+
+                return `
+                  <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3.5 ${isLoaded ? 'border-cyan-400/50 bg-cyan-500/[0.05]' : ''}">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-mono text-[10px] text-slate-400">${m.vendor} · ${m.quant}</div>
+                          <h4 class="text-sm font-bold text-white leading-snug mt-0.5">${m.name}</h4>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md border font-mono text-[9.5px] font-bold shrink-0 whitespace-nowrap ${badgeCls}">${m.tier}</span>
+                      </div>
+
+                      <!-- Spec Metrics Strip -->
+                      <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-black/45 border border-white/10 p-2 font-mono text-center tabular-nums">
+                        <div>
+                          <div class="text-[9px] text-slate-500">VRAM 점유</div>
+                          <div class="text-xs font-bold text-white">${m.gb} GB</div>
+                        </div>
+                        <div>
+                          <div class="text-[9px] text-slate-500">활성 / 총량</div>
+                          <div class="text-xs font-bold text-cyan-300">${m.paramsActive}/${m.paramsTotal}</div>
+                        </div>
+                        <div>
+                          <div class="text-[9px] text-slate-500">M5U 예상속도</div>
+                          <div class="text-xs font-bold text-emerald-300">${estTps > 0 ? `${estTps} t/s` : m.contextMax}</div>
+                        </div>
+                      </div>
+
+                      <!-- 256GB Occupancy Bar -->
+                      <div class="space-y-1">
+                        <div class="flex justify-between font-mono text-[9.5px] text-slate-400 tabular-nums">
+                          <span>256GB 대비 점유율</span>
+                          <span>${memPct}% (최대 ${m.contextMax})</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                          <div class="h-full rounded-full" style="width:${memPct}%;background:${m.color}"></div>
+                        </div>
+                      </div>
+
+                      <p class="text-xs text-slate-300 leading-relaxed">${m.desc}</p>
+                      <div class="font-mono text-[10px] text-slate-500 truncate bg-black/40 border border-white/5 px-2 py-1 rounded-lg" title="${m.hfId}">${m.hfId}</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                      <button data-ma-add="${m.id}" class="ma-add-btn py-2 px-2 rounded-xl font-mono text-[11px] font-bold border transition cursor-pointer ${
+                        isLoaded
+                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                          : 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200'
+                      }">
+                        ${isLoaded ? '✓ 테트리스 상주 중' : '🧱 테트리스에 배치'}
+                      </button>
+                      <button data-ma-cmd="${encodeURIComponent(cmd)}" class="ma-cmd-btn py-2 px-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 font-mono text-[11px] font-semibold text-slate-200 transition cursor-pointer">
+                        📋 실행 명령 복사
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+            grid.querySelectorAll('.ma-add-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                App.emit('tetris:add-model', { modelId: btn.dataset.maAdd, navigate: true });
+              });
+            });
+            grid.querySelectorAll('.ma-cmd-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                App.copyText(decodeURIComponent(btn.dataset.maCmd), 'MLX / ComfyUI 실행 명령어가 복사되었습니다!');
+              });
+            });
+          }
+        }
+
+        if (showM4) {
+          const m4Grid = container.querySelector('#ma-m4-grid');
+          m4Grid.innerHTML = App.M4_OFFLINE_MODELS.map((m) => {
+            const pct = Math.round((m.gb / 24) * 100);
+            const cmd = `mlx_lm.server --model ${m.hfId} --port 11434`;
+            return `
+              <div class="glass-card rounded-2xl p-4 border-amber-500/25 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[10px] text-amber-300">${m.vendor}</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 font-mono text-[10px] font-bold text-amber-200 tabular-nums">${m.gb}GB / 24GB</span>
+                  </div>
+                  <h4 class="text-sm font-bold text-white">${m.name}</h4>
+                  <div class="flex items-center justify-between font-mono text-xs tabular-nums">
+                    <span class="text-slate-400">${m.paramsTotal} (${m.paramsActive} 활성)</span>
+                    <span class="text-emerald-300 font-bold">M4 ~${m.m4Tps} tok/s</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                    <div class="h-full rounded-full bg-amber-400" style="width:${pct}%"></div>
+                  </div>
+                  <p class="text-xs text-slate-300 leading-relaxed">${m.desc}</p>
+                  <div class="font-mono text-[10px] text-slate-500 truncate">${m.hfId}</div>
+                </div>
+                <button data-m4-cmd="${encodeURIComponent(cmd)}" class="ma-m4-cmd w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 font-mono text-[11px] font-bold text-amber-200 transition cursor-pointer">
+                  📋 M4 오프라인 실행 명령 복사
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          m4Grid.querySelectorAll('.ma-m4-cmd').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              App.copyText(decodeURIComponent(btn.dataset.m4Cmd), 'M4 MacBook 오프라인 실행 명령어가 복사되었습니다!');
+            });
+          });
+        }
+      }
+
+      container.querySelectorAll('.ma-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          curFilter = btn.dataset.maF;
+          container.querySelectorAll('.ma-filter-btn').forEach((b) => {
+            const on = b.dataset.maF === curFilter;
+            b.className = on
+              ? 'ma-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer whitespace-nowrap bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'ma-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer whitespace-nowrap bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
+          });
+          renderLists();
+        });
+      });
+
+      container.querySelector('#ma-search').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderLists();
+      });
+      container.querySelector('#ma-sort').addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderLists();
+      });
+      container.querySelectorAll('.ma-load-sq-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          App.emit('tetris:load-squad', { squadId: btn.dataset.loadSq, navigate: true });
+        });
+      });
+      container.querySelector('#ma-go-tetris').addEventListener('click', () => App.navigateTo('memory-tetris'));
+
+      App.on('memory:update', () => renderLists());
+
+      renderLists();
+    },
+  };
+})(window.ClusterApp);
+
+
+/* === modules/vaultConcurrency.js === */
+// ============================================================================
+// MODULE G: TB5 NVME MODEL VAULT & MULTI-AGENT CONCURRENCY LAB
+// ============================================================================
+(function (App) {
+  const INTERFACES = [
+    { id: 'tb5', name: 'Thunderbolt 5 NVMe / 내장 SSD', gbs: 6.0, color: '#00e5ff', note: '80~120Gbps 직결 · 최고속 콜드 스왑' },
+    { id: 'tb4', name: 'Thunderbolt 4 / USB4 외장 SSD', gbs: 3.0, color: '#10f5a0', note: '40Gbps 외장 인클로저' },
+    { id: 'lan10', name: '10GbE NAS 유선 로딩', gbs: 1.1, color: '#ffb020', note: 'Cat6a 10GbE 네트워크 마운트' },
+    { id: 'usb3', name: 'USB 3.2 Gen2 (10Gbps)', gbs: 0.95, color: '#fb923c', note: '일반 외장 SSD 케이블' },
+    { id: 'lan1', name: '1GbE 일반 NAS (비권장)', gbs: 0.11, color: '#ff5a5f', note: '대형 모델 로딩 시 수십 분 대기' },
+  ];
+
+  const AGENT_ROLES = [
+    'Cursor IDE (실시간 자동완성)',
+    'Claude Code / Aider 에이전트',
+    'Open WebUI 대화 세션',
+    '백그라운드 PR 코드 리뷰어',
+    '문서/코드 RAG 요약 워커',
+    '자동 테스트 생성/디버거',
+    '리서치 브라우징 에이전트',
+    '배치 Eval 평가 파이프라인',
+  ];
+
+  App.modules['vault-concurrency'] = {
+    render(container) {
+      // Part 1 State: TB5 Model Vault
+      let ssdTB = 4; // 2 | 4 | 8 TB
+      let vaultIds = ['qwen35-122b', 'qwen3-coder-next', 'minimax-m25', 'glm-47-4bit', 'qwen3-vl-235b', 'flux2-dev', 'qwen-image-21', 'qwen3-rag-stack'];
+      let extraAssetsGB = 180; // ComfyUI LoRAs, ControlNets, Datasets
+      let loadModelId = 'glm-47-4bit';
+      let raceAnimId = null;
+
+      // Part 2 State: Multi-Agent Concurrency
+      let concModelId = 'qwen35-122b';
+      let agentCount = 4;
+      let agentCtxK = 32;
+      let agentKvPrec = 'q8';
+
+      const llmModels = App.MODEL_CATALOG.filter((m) => m.activeGb > 0);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header -->
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE G // TB5 Storage Vault & Multi-Agent Concurrency</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 font-mono text-[10px] font-bold text-amber-300">NEW ENGINEERING LAB</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">TB5 모델 볼트 플래너 & 멀티에이전트 동시성 시뮬레이터</h2>
+            <p class="text-sm text-slate-400 mt-1">Thunderbolt 5 외장 NVMe 모델 라이브러리 용량·콜드 로딩 시간 비교와, 여러 코딩·리서치 에이전트가 M5 Ultra를 동시 호출할 때의 배치 처리량/KV 폭발 한계를 분석합니다.</p>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- PART 1: TB5 NVME MODEL VAULT & COLD-SWAP LOADING RACE           -->
+          <!-- =============================================================== -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-[11px] text-amber-300 font-bold uppercase">PART 1 // THUNDERBOLT 5 NVME MODEL VAULT</div>
+                <h3 class="text-base sm:text-lg font-bold text-white">외장 TB5 NVMe 모델 라이브러리 용량 & 콜드 로딩 시간 레이스</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] text-slate-400">SSD 용량:</span>
+                ${[2, 4, 8]
+                  .map(
+                    (tb) =>
+                      `<button data-ssd-tb="${tb}" class="vc-tb-btn px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer ${
+                        tb === ssdTB
+                          ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                          : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                      }">${tb} TB</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Storage Bar -->
+            <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                <span id="vc-ssd-summary" class="text-amber-200 font-bold">사용량: 0 GB / 4,000 GB</span>
+                <span id="vc-ssd-free" class="text-emerald-300">여유 공간: 3,000 GB</span>
+              </div>
+              <div id="vc-ssd-bar" class="h-7 rounded-xl bg-slate-900 border border-white/10 overflow-hidden flex p-1 gap-0.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+              <!-- Left 6 Cols: Vault Library Checkboxes -->
+              <div class="xl:col-span-6 space-y-2.5">
+                <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+                  <span>TB5 볼트에 상시 보관할 2026 모델 선택</span>
+                  <span id="vc-vault-count" class="text-cyan-300 tabular-nums">8 / 12 선택</span>
+                </div>
+                <div id="vc-vault-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                <div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs">
+                  <span class="text-slate-300">LoRA · ControlNet · 데이터셋 예약 공간</span>
+                  <div class="flex items-center gap-2">
+                    <input id="vc-extra-sl" type="range" min="0" max="1000" step="20" value="${extraAssetsGB}" class="w-24 range-amber" />
+                    <span id="vc-extra-val" class="font-mono text-amber-300 font-bold tabular-nums w-14 text-right">${extraAssetsGB} GB</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right 6 Cols: Cold-Load Time Race -->
+              <div class="xl:col-span-6 rounded-2xl bg-[#05080f] border border-white/10 p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] text-cyan-300 font-bold">로딩 테스트 모델:</span>
+                    <select id="vc-load-select" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/15 font-mono text-xs text-white outline-none cursor-pointer">
+                      ${App.MODEL_CATALOG.map(
+                        (m) => `<option value="${m.id}" ${m.id === loadModelId ? 'selected' : ''}>${m.short} (${m.gb} GB)</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <button id="vc-run-load-btn" style="color:#040812" class="btn-cta-ink px-3.5 py-1.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 font-mono text-xs shadow-md cursor-pointer whitespace-nowrap">
+                    ▶ 콜드 로딩 레이스
+                  </button>
+                </div>
+
+                <div id="vc-load-bars" class="space-y-3"></div>
+                <div id="vc-load-verdict" class="rounded-xl bg-cyan-500/10 border border-cyan-400/25 px-3 py-2 font-mono text-[11px] text-cyan-200"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- PART 2: MULTI-AGENT CONTINUOUS BATCHING CONCURRENCY SIMULATOR   -->
+          <!-- =============================================================== -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <div class="font-mono text-[11px] text-emerald-400 font-bold uppercase">PART 2 // MULTI-AGENT CONTINUOUS BATCHING LAB</div>
+                <h3 class="text-base sm:text-lg font-bold text-white">멀티에이전트 동시 요청(1~8 Agents) 처리량 & KV 폭발 시뮬레이터</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Cursor · Claude Code · WebUI · 백그라운드 리뷰어가 동시에 M5 Ultra를 호출할 때 총 처리량과 에이전트당 체감 속도를 분석합니다.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono text-[11px] text-slate-400">기준 LLM:</span>
+                <select id="vc-conc-model" class="px-3 py-1.5 rounded-xl bg-black/60 border border-cyan-400/40 font-mono text-xs text-cyan-200 outline-none cursor-pointer">
+                  ${llmModels
+                    .map((m) => `<option value="${m.id}" ${m.id === concModelId ? 'selected' : ''}>${m.short} (${m.gb}G · ${m.paramsActive} 활성)</option>`)
+                    .join('')}
+                </select>
+              </div>
+            </div>
+
+            <!-- Concurrency KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="glass-card rounded-2xl p-3.5">
+                <div class="font-mono text-[10px] text-slate-400 uppercase">에이전트당 체감 속도</div>
+                <div id="vc-kpi-per" class="font-mono text-2xl font-bold text-emerald-300 mt-0.5 tabular-nums">45.2 tok/s</div>
+                <div id="vc-kpi-per-sub" class="font-mono text-[10px] text-slate-400 mt-0.5">사람 읽기 속도(15 t/s) 대비 3.0×</div>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5">
+                <div class="font-mono text-[10px] text-slate-400 uppercase">클러스터 총 합산 처리량</div>
+                <div id="vc-kpi-agg" class="font-mono text-2xl font-bold text-cyan-300 mt-0.5 tabular-nums">180.8 tok/s</div>
+                <div class="font-mono text-[10px] text-slate-400 mt-0.5">Continuous Batching 가중치 재사용</div>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5">
+                <div class="font-mono text-[10px] text-slate-400 uppercase">동시 KV + 모델 총 점유</div>
+                <div id="vc-kpi-mem" class="font-mono text-2xl font-bold text-sky-300 mt-0.5 tabular-nums">108 GB</div>
+                <div id="vc-kpi-mem-sub" class="font-mono text-[10px] text-slate-400 mt-0.5 tabular-nums">모델 72G + 4×KV 18G + OS 18G</div>
+              </div>
+              <div id="vc-kpi-safe-card" class="glass-card rounded-2xl p-3.5 border-emerald-500/35 bg-emerald-500/10">
+                <div class="font-mono text-[10px] text-emerald-300 uppercase font-bold">안전 최대 동시 에이전트</div>
+                <div id="vc-kpi-max" class="font-mono text-2xl font-bold text-white mt-0.5 tabular-nums">8+ Agents</div>
+                <div id="vc-kpi-max-sub" class="text-[11px] text-emerald-200/80 mt-0.5">Wired Limit 내 무중단 동시 처리</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+              <!-- Left 7 Cols: Scaling Curve Canvas -->
+              <div class="xl:col-span-7 rounded-2xl bg-[#05080f] border border-white/10 p-4 flex flex-col justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] text-cyan-300 font-bold uppercase">1–8 CONCURRENT AGENTS THROUGHPUT CURVE</span>
+                  <div class="flex items-center gap-3 font-mono text-[10.5px]">
+                    <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-3 h-1 bg-cyan-400 rounded-full"></span>총 처리량 (Agg tok/s)</span>
+                    <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-1 bg-emerald-400 rounded-full"></span>에이전트당 (Per tok/s)</span>
+                  </div>
+                </div>
+                <canvas id="vc-conc-canvas" class="w-full block" style="height: 265px;"></canvas>
+              </div>
+
+              <!-- Right 5 Cols: Sliders & Active Agent Slots -->
+              <div class="xl:col-span-5 space-y-4">
+                <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3.5">
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono text-xs">
+                      <span class="text-slate-300">동시 실행 에이전트 수</span>
+                      <span id="vc-v-agents" class="text-cyan-300 font-bold tabular-nums">${agentCount} Agents</span>
+                    </div>
+                    <input id="vc-sl-agents" type="range" min="1" max="8" step="1" value="${agentCount}" class="w-full" />
+                  </div>
+
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-mono text-xs">
+                      <span class="text-slate-300">에이전트당 평균 컨텍스트</span>
+                      <span id="vc-v-ctx" class="text-sky-300 font-bold tabular-nums">${agentCtxK}K tokens</span>
+                    </div>
+                    <input id="vc-sl-ctx" type="range" min="8" max="64" step="8" value="${agentCtxK}" class="w-full" />
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-1.5 pt-1">
+                    ${['fp16', 'q8', 'q4']
+                      .map(
+                        (k) =>
+                          `<button data-vc-kv="${k}" class="vc-kv-btn py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer ${
+                            k === agentKvPrec
+                              ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                              : 'bg-white/5 border-white/10 text-slate-300'
+                          }">${k.toUpperCase()} KV</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <!-- Live Active Agent Slots -->
+                <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 space-y-2">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase font-bold">ACTIVE CONCURRENT SESSIONS</div>
+                  <div id="vc-agent-slots" class="grid grid-cols-2 gap-1.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const concCanvas = container.querySelector('#vc-conc-canvas');
+      const concCtx = concCanvas.getContext('2d');
+
+      function renderVault() {
+        const capGB = ssdTB * 1000;
+        const selectedModels = vaultIds.map((id) => App.MODEL_CATALOG.find((m) => m.id === id)).filter(Boolean);
+        const modelsGB = selectedModels.reduce((s, m) => s + m.gb, 0);
+        const totalGB = modelsGB + extraAssetsGB;
+        const freeGB = capGB - totalGB;
+
+        container.querySelector('#vc-vault-count').textContent = `${selectedModels.length} / ${App.MODEL_CATALOG.length} 선택`;
+        container.querySelector('#vc-extra-val').textContent = `${extraAssetsGB} GB`;
+        container.querySelector('#vc-ssd-summary').textContent = `볼트 점유: ${totalGB.toLocaleString('ko-KR')} GB / ${capGB.toLocaleString('ko-KR')} GB (${Math.round((totalGB / capGB) * 100)}%)`;
+        container.querySelector('#vc-ssd-free').textContent = freeGB >= 0 ? `여유 공간: ${freeGB.toLocaleString('ko-KR')} GB` : `⚠️ 용량 초과 (${Math.abs(freeGB)} GB 부족)`;
+        container.querySelector('#vc-ssd-free').className = freeGB >= 0 ? 'text-emerald-300 font-bold' : 'text-red-400 font-bold';
+
+        const denom = Math.max(capGB, totalGB);
+        const segs = [
+          ...selectedModels.map((m) => ({ gb: m.gb, color: m.color, label: m.short })),
+          ...(extraAssetsGB > 0 ? [{ gb: extraAssetsGB, color: '#64748b', label: 'Assets' }] : []),
+        ];
+        container.querySelector('#vc-ssd-bar').innerHTML = segs
+          .map(
+            (s) =>
+              `<div title="${s.label} (${s.gb}GB)" class="h-full rounded-sm transition-all duration-300" style="width:${(s.gb / denom) * 100}%;background:${s.color}"></div>`
+          )
+          .join('');
+
+        const grid = container.querySelector('#vc-vault-grid');
+        grid.innerHTML = App.MODEL_CATALOG.map((m) => {
+          const on = vaultIds.includes(m.id);
+          return `
+            <button data-v-id="${m.id}" class="vc-vault-item text-left px-3 py-2 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+              on ? 'bg-white/[0.07] border-amber-400/50 text-white' : 'bg-black/35 border-white/10 text-slate-400 hover:border-white/25'
+            }">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-sm shrink-0" style="background:${m.color}"></span>
+                <span class="text-xs font-semibold truncate">${m.short}</span>
+              </span>
+              <span class="font-mono text-[11px] font-bold tabular-nums shrink-0 ${on ? 'text-amber-300' : 'text-slate-500'}">${m.gb}G</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.vc-vault-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.vId;
+            if (vaultIds.includes(id)) vaultIds = vaultIds.filter((x) => x !== id);
+            else vaultIds.push(id);
+            renderVault();
+          });
+        });
+      }
+
+      function renderColdLoadBars(progressMap = null) {
+        const model = App.MODEL_CATALOG.find((m) => m.id === loadModelId) || App.MODEL_CATALOG[0];
+        const maxSec = model.gb / INTERFACES[INTERFACES.length - 1].gbs;
+        const barsEl = container.querySelector('#vc-load-bars');
+
+        barsEl.innerHTML = INTERFACES.map((iface) => {
+          const sec = model.gb / iface.gbs;
+          const timeStr = sec >= 60 ? `${(sec / 60).toFixed(1)}분 (${Math.round(sec)}초)` : `${sec.toFixed(1)}초`;
+          // Visual fill either animated progress (0..100%) or relative speed bar
+          const pct = progressMap ? Math.min(100, (progressMap[iface.id] || 0) * 100) : Math.max(4, Math.min(100, (iface.gbs / 6.0) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between items-center font-mono text-[11px]">
+                <span class="text-slate-200 font-semibold">${iface.name} <span class="text-slate-500">(${iface.gbs} GB/s)</span></span>
+                <span class="font-bold tabular-nums" style="color:${iface.color}">${timeStr}</span>
+              </div>
+              <div class="h-3 rounded-full bg-slate-900 border border-white/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-100" style="width:${pct}%;background:${iface.color};box-shadow:0 0 10px ${iface.color}66;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const tb5Sec = model.gb / 6.0;
+        const nas1Sec = model.gb / 0.11;
+        container.querySelector('#vc-load-verdict').textContent = `⚡ ${model.short} (${model.gb}GB) 콜드 로딩: TB5 NVMe는 단 ${tb5Sec.toFixed(1)}초 완료 — 1GbE NAS(${(nas1Sec / 60).toFixed(1)}분) 대비 ${Math.round(nas1Sec / tb5Sec)}배 빠름!`;
+      }
+
+      function runColdLoadRace() {
+        if (raceAnimId) cancelAnimationFrame(raceAnimId);
+        const model = App.MODEL_CATALOG.find((m) => m.id === loadModelId) || App.MODEL_CATALOG[0];
+        const t0 = performance.now();
+        // Scale time so TB5 finishes in ~1.2 seconds visually
+        const tb5Real = model.gb / 6.0;
+        const speedScale = tb5Real / 1.15;
+
+        function step(now) {
+          const elapsedSimSec = ((now - t0) / 1000) * speedScale;
+          const progressMap = {};
+          let allFastDone = true;
+          INTERFACES.forEach((iface) => {
+            const need = model.gb / iface.gbs;
+            progressMap[iface.id] = Math.min(1, elapsedSimSec / need);
+            if (iface.id !== 'lan1' && progressMap[iface.id] < 1) allFastDone = false;
+          });
+          renderColdLoadBars(progressMap);
+          if (!allFastDone && elapsedSimSec < tb5Real * 8) {
+            raceAnimId = requestAnimationFrame(step);
+          }
+        }
+        raceAnimId = requestAnimationFrame(step);
+      }
+
+      // Part 2 Concurrency Math
+      function evalConcurrency(model, nAgents, ctxK, prec) {
+        const kvMult = prec === 'fp16' ? 1.0 : prec === 'q8' ? 0.52 : 0.28;
+        const wiredGB = App.state.wiredLimitGB || 224;
+        const osGB = App.state.osReserveGB || 18;
+        const kvPerAgent = Math.max(0.5, model.kvPer1kFp16 * ctxK * kvMult);
+        const totalKv = kvPerAgent * nAgents;
+        const totalAi = model.gb + totalKv;
+        const totalSys = totalAi + osGB;
+
+        // Continuous Batching on Apple Silicon UMA:
+        // Active weights are read ONCE per batch step, while each active agent adds its KV cache read + compute overhead!
+        const batchReadGB = model.activeGb + totalKv * 0.42;
+        const computeFactor = 1 / (1 + (nAgents - 1) * 0.085);
+        let aggTps = (1228 / Math.max(2, batchReadGB)) * 0.78 * nAgents * computeFactor;
+        // Cap realistic GPU compute ceiling on 64-core M5 Ultra
+        aggTps = Math.min(aggTps, 260 + (12 / Math.max(3, model.activeGb)) * 75);
+
+        let status = 'safe';
+        if (totalSys > 256) {
+          status = 'oom';
+          aggTps *= 0.14;
+        } else if (totalAi > wiredGB) {
+          status = 'wired_warn';
+          aggTps *= 0.55;
+        }
+
+        const perAgentTps = aggTps / nAgents;
+        return { aggTps, perAgentTps, totalKv, totalAi, totalSys, status, wiredGB, osGB };
+      }
+
+      function renderConcurrency() {
+        const model = llmModels.find((m) => m.id === concModelId) || llmModels[0];
+        const cur = evalConcurrency(model, agentCount, agentCtxK, agentKvPrec);
+
+        // Compute max safe concurrent agents
+        let maxSafe = 0;
+        for (let n = 1; n <= 12; n++) {
+          const r = evalConcurrency(model, n, agentCtxK, agentKvPrec);
+          if (r.status === 'safe' && r.perAgentTps >= 12) maxSafe = n;
+        }
+
+        container.querySelector('#vc-v-agents').textContent = `${agentCount} Agents`;
+        container.querySelector('#vc-v-ctx').textContent = `${agentCtxK}K tokens`;
+
+        container.querySelector('#vc-kpi-per').textContent = `${cur.perAgentTps.toFixed(1)} tok/s`;
+        container.querySelector('#vc-kpi-per').className = `font-mono text-2xl font-bold mt-0.5 tabular-nums ${
+          cur.status === 'oom' ? 'text-red-400' : cur.perAgentTps >= 20 ? 'text-emerald-300' : 'text-amber-300'
+        }`;
+        container.querySelector('#vc-kpi-per-sub').textContent = `사람 읽기(15 t/s) 대비 ${(cur.perAgentTps / 15).toFixed(1)}×`;
+
+        container.querySelector('#vc-kpi-agg').textContent = `${cur.aggTps.toFixed(1)} tok/s`;
+        container.querySelector('#vc-kpi-mem').textContent = `${Math.round(cur.totalSys)} GB`;
+        container.querySelector('#vc-kpi-mem').className = `font-mono text-2xl font-bold mt-0.5 tabular-nums ${
+          cur.status === 'oom' ? 'text-red-400' : cur.status === 'wired_warn' ? 'text-amber-300' : 'text-sky-300'
+        }`;
+        container.querySelector('#vc-kpi-mem-sub').textContent = `모델 ${model.gb}G + ${agentCount}×KV ${Math.round(cur.totalKv)}G + OS ${cur.osGB}G`;
+
+        const safeCard = container.querySelector('#vc-kpi-safe-card');
+        container.querySelector('#vc-kpi-max').textContent = maxSafe >= 12 ? '12+ Agents' : `${maxSafe} Agents`;
+        if (cur.status === 'oom') {
+          safeCard.className = 'glass-card rounded-2xl p-3.5 oom-flash';
+          container.querySelector('#vc-kpi-max-sub').textContent = '🚨 동시 KV 256GB 초과! 스왑 발생';
+        } else if (cur.status === 'wired_warn') {
+          safeCard.className = 'glass-card rounded-2xl p-3.5 border-amber-400/50 bg-amber-500/10';
+          container.querySelector('#vc-kpi-max-sub').textContent = '⚠️ Wired Limit 초과 — KV Q4 압축 권장';
+        } else {
+          safeCard.className = 'glass-card rounded-2xl p-3.5 border-emerald-500/35 bg-emerald-500/10';
+          container.querySelector('#vc-kpi-max-sub').textContent = '✅ 쾌적한 멀티에이전트 병렬 구간';
+        }
+
+        // Render active agent slots
+        container.querySelector('#vc-agent-slots').innerHTML = AGENT_ROLES.map((role, idx) => {
+          const active = idx < agentCount;
+          return `
+            <div class="px-2.5 py-1.5 rounded-lg border font-mono text-[10px] truncate flex items-center gap-1.5 ${
+              active
+                ? cur.status === 'oom'
+                  ? 'bg-red-500/15 border-red-400/45 text-red-200'
+                  : 'bg-cyan-500/12 border-cyan-400/40 text-cyan-100'
+                : 'bg-black/30 border-white/5 text-slate-600'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${active ? (cur.status === 'oom' ? 'bg-red-400' : 'bg-emerald-400 animate-pulse') : 'bg-slate-700'}"></span>
+              <span class="truncate">#${idx + 1} ${role}</span>
+            </div>
+          `;
+        }).join('');
+
+        drawConcChart(model);
+      }
+
+      function drawConcChart(model) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = concCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        if (concCanvas.width !== Math.round(rect.width * dpr) || concCanvas.height !== Math.round(rect.height * dpr)) {
+          concCanvas.width = Math.round(rect.width * dpr);
+          concCanvas.height = Math.round(rect.height * dpr);
+        }
+        concCtx.save();
+        concCtx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+        concCtx.clearRect(0, 0, W, H);
+
+        const padL = 46;
+        const padR = 20;
+        const padT = 22;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const pts = [];
+        let maxY = 120;
+        for (let n = 1; n <= 8; n++) {
+          const r = evalConcurrency(model, n, agentCtxK, agentKvPrec);
+          pts.push({ n, ...r });
+          if (r.aggTps > maxY) maxY = r.aggTps;
+        }
+        maxY = Math.ceil((maxY * 1.15) / 50) * 50;
+
+        const xOf = (n) => padL + ((n - 1) / 7) * plotW;
+        const yOf = (v) => padT + plotH - (v / maxY) * plotH;
+
+        // Horizontal grid
+        concCtx.font = '10px "JetBrains Mono", monospace';
+        concCtx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const val = Math.round((maxY / 4) * i);
+          const y = yOf(val);
+          concCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+          concCtx.beginPath();
+          concCtx.moveTo(padL, y);
+          concCtx.lineTo(W - padR, y);
+          concCtx.stroke();
+          concCtx.fillStyle = '#64748b';
+          concCtx.fillText(`${val}`, padL - 7, y + 3);
+        }
+
+        // X Labels
+        concCtx.textAlign = 'center';
+        pts.forEach((p) => {
+          const x = xOf(p.n);
+          concCtx.fillStyle = p.n === agentCount ? '#00e5ff' : '#64748b';
+          concCtx.fillText(`${p.n}x`, x, H - 10);
+        });
+
+        // OOM Cliff shading if any point hits OOM
+        const firstOom = pts.find((p) => p.status === 'oom');
+        if (firstOom) {
+          const ox = xOf(firstOom.n);
+          concCtx.fillStyle = 'rgba(255, 90, 95, 0.12)';
+          concCtx.fillRect(ox, padT, W - padR - ox, plotH);
+          concCtx.strokeStyle = '#ff5a5f';
+          concCtx.setLineDash([4, 4]);
+          concCtx.beginPath();
+          concCtx.moveTo(ox, padT);
+          concCtx.lineTo(ox, H - padB);
+          concCtx.stroke();
+          concCtx.setLineDash([]);
+          concCtx.fillStyle = '#fca5a5';
+          concCtx.font = 'bold 9.5px "JetBrains Mono", monospace';
+          concCtx.fillText('KV OOM CLIFF', Math.min(W - padR - 40, ox + 42), padT + 12);
+        }
+
+        // Selected Agent vertical highlight
+        const sx = xOf(agentCount);
+        concCtx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+        concCtx.lineWidth = 1.5;
+        concCtx.beginPath();
+        concCtx.moveTo(sx, padT);
+        concCtx.lineTo(sx, H - padB);
+        concCtx.stroke();
+
+        // Aggregate Curve (Cyan)
+        concCtx.beginPath();
+        concCtx.strokeStyle = '#00e5ff';
+        concCtx.lineWidth = 2.8;
+        pts.forEach((p, i) => {
+          if (i === 0) concCtx.moveTo(xOf(p.n), yOf(p.aggTps));
+          else concCtx.lineTo(xOf(p.n), yOf(p.aggTps));
+        });
+        concCtx.stroke();
+
+        // Per-Agent Curve (Emerald)
+        concCtx.beginPath();
+        concCtx.strokeStyle = '#10f5a0';
+        concCtx.lineWidth = 2.6;
+        pts.forEach((p, i) => {
+          if (i === 0) concCtx.moveTo(xOf(p.n), yOf(p.perAgentTps));
+          else concCtx.lineTo(xOf(p.n), yOf(p.perAgentTps));
+        });
+        concCtx.stroke();
+
+        // Active dots
+        const activePt = pts[agentCount - 1];
+        [
+          { y: yOf(activePt.aggTps), c: '#00e5ff' },
+          { y: yOf(activePt.perAgentTps), c: '#10f5a0' },
+        ].forEach((d) => {
+          concCtx.beginPath();
+          concCtx.arc(sx, d.y, 5.5, 0, Math.PI * 2);
+          concCtx.fillStyle = d.c;
+          concCtx.fill();
+          concCtx.strokeStyle = '#05080f';
+          concCtx.lineWidth = 2;
+          concCtx.stroke();
+        });
+
+        concCtx.restore();
+      }
+
+      // Bindings
+      container.querySelectorAll('.vc-tb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ssdTB = Number(btn.dataset.ssdTb);
+          container.querySelectorAll('.vc-tb-btn').forEach((b) => {
+            const on = Number(b.dataset.ssdTb) === ssdTB;
+            b.className = on
+              ? 'vc-tb-btn px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer bg-amber-500/20 border-amber-400/60 text-amber-200'
+              : 'vc-tb-btn px-3 py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer bg-white/5 border-white/10 text-slate-300 hover:bg-white/10';
+          });
+          renderVault();
+        });
+      });
+
+      container.querySelector('#vc-extra-sl').addEventListener('input', (e) => {
+        extraAssetsGB = Number(e.target.value);
+        renderVault();
+      });
+
+      container.querySelector('#vc-load-select').addEventListener('change', (e) => {
+        loadModelId = e.target.value;
+        renderColdLoadBars();
+      });
+      container.querySelector('#vc-run-load-btn').addEventListener('click', runColdLoadRace);
+
+      container.querySelector('#vc-conc-model').addEventListener('change', (e) => {
+        concModelId = e.target.value;
+        renderConcurrency();
+      });
+      container.querySelector('#vc-sl-agents').addEventListener('input', (e) => {
+        agentCount = Number(e.target.value);
+        renderConcurrency();
+      });
+      container.querySelector('#vc-sl-ctx').addEventListener('input', (e) => {
+        agentCtxK = Number(e.target.value);
+        renderConcurrency();
+      });
+      container.querySelectorAll('.vc-kv-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          agentKvPrec = btn.dataset.vcKv;
+          container.querySelectorAll('.vc-kv-btn').forEach((b) => {
+            const on = b.dataset.vcKv === agentKvPrec;
+            b.className = on
+              ? 'vc-kv-btn py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer bg-sky-500/20 border-sky-400/60 text-sky-200'
+              : 'vc-kv-btn py-1.5 rounded-xl font-mono text-xs font-bold border transition cursor-pointer bg-white/5 border-white/10 text-slate-300';
+          });
+          renderConcurrency();
+        });
+      });
+
+      App.on('module:activated', (id) => {
+        if (id === 'vault-concurrency') setTimeout(renderConcurrency, 30);
+      });
+      App.on('memory:update', () => {
+        if (App.state.activeModule === 'vault-concurrency') renderConcurrency();
+      });
+      window.addEventListener('resize', () => {
+        if (App.state.activeModule === 'vault-concurrency') renderConcurrency();
+      });
+
+      renderVault();
+      renderColdLoadBars();
+      renderConcurrency();
+    },
+  };
+})(window.ClusterApp);
+
+
 /* === app.js === */
 // ============================================================================
-// UNIFIED COMMAND CENTER SHELL, DOCK NAVIGATION & LIVE TELEMETRY HUD
+// UNIFIED COMMAND CENTER SHELL, DOCK NAVIGATION, LIVE HUD & ⌘K COMMAND PALETTE
 // ============================================================================
 (function (App) {
   const NAV_GROUPS = [
@@ -5713,13 +7047,15 @@ window.ClusterApp = window.ClusterApp || {};
       ],
     },
     {
-      title: 'ENGINEERING LABS (NEW)',
+      title: 'ENGINEERING LABS (2026)',
       items: [
-        { id: 'memory-tetris', badge: 'A', label: '256GB 메모리 테트리스', sub: 'VRAM · KV · OOM', isLab: true },
+        { id: 'memory-tetris', badge: 'A', label: '256GB 메모리 테트리스', sub: '2026 MoE · KV · OOM', isLab: true },
         { id: 'prompt-xray', badge: 'B', label: '프롬프트 X-Ray 레이스', sub: 'Hit/Miss Waterfall', isLab: true },
         { id: 'roi-kepco', badge: 'C', label: 'ROI & 한전 누진세 랩', sub: 'BEP · 3-Tier KEPCO', isLab: true },
         { id: 'desk-thermal', badge: 'D', label: '책상 열역학 시뮬레이터', sub: '60fps Airflow CFD', isLab: true },
         { id: 'dday-builder', badge: 'E', label: 'D-Day 부트스트랩 빌더', sub: '4 Scripts + Checklist', isLab: true },
+        { id: 'model-arsenal', badge: 'F', label: '2026 모델 아스널', sub: 'Qwen3.5 · GLM-4.7 · V3.2', isLab: true },
+        { id: 'vault-concurrency', badge: 'G', label: 'TB5 볼트 & 동시성 랩', sub: 'Cold Swap · 8-Agents', isLab: true },
       ],
     },
   ];
@@ -5743,7 +7079,6 @@ window.ClusterApp = window.ClusterApp || {};
       crumbEl.textContent = `${item.badge} // ${item.label}`;
     }
 
-    // Scroll main viewport smoothly to top when switching module
     window.scrollTo({ top: 0, behavior: 'instant' });
     App.emit('module:activated', moduleId);
   };
@@ -5783,8 +7118,198 @@ window.ClusterApp = window.ClusterApp || {};
     if (dockPwr) dockPwr.textContent = `${s.m5Watts}W · ${s.noiseDb} dBA`;
   }
 
+  // Export live Markdown Cluster Briefing Snapshot
+  function copyClusterSnapshot() {
+    const s = App.state;
+    const loadedNames = (s.activeModelIds || [])
+      .map((id) => App.MODEL_CATALOG.find((m) => m.id === id))
+      .filter(Boolean)
+      .map((m) => `- ${m.name} (${m.gb}GB · \`${m.hfId}\`)`);
+
+    const md = [
+      '# Local AI Cluster Command Center — Configuration Snapshot',
+      '',
+      '## Hardware Baseline',
+      `- **Node A (Heavy Inference)**: M5 Ultra (30c/64c · 256GB · 1,228 GB/s · CapEx ${App.fmtKRW(s.hardwareCostKRW)})`,
+      '- **Node B (24/7 Gateway)**: M1 Mac mini (16GB · ~6W · LiteLLM + Open WebUI + Vector DB + Tailscale)',
+      '- **Node C (Client Workstation)**: M4 MacBook (24GB · 120 GB/s · Offline Gemma-4-26B-A4B / Qwen3.5)',
+      '',
+      '## Active 256GB Memory Layout',
+      `- **Total Used**: ${s.totalUsedGB} / 256 GB (KV ${s.kvCacheGB}GB @ ${s.contextK}K ${s.kvPrecision.toUpperCase()} · OS ${s.osReserveGB}GB)`,
+      `- **Wired Limit**: \`sudo sysctl iogpu.wired_limit_mb=${s.wiredLimitGB * 1024}\` (${s.wiredLimitGB}GB)`,
+      `- **Estimated Primary Decode**: ${s.estimatedTps} tok/s (${s.primaryModelName})`,
+      ...loadedNames,
+      '',
+      '## Thermal & Airflow Profile',
+      `- **M5U Power / SoC / Exhaust**: ${s.m5Watts}W · ${s.socTempC}°C SoC · ${s.exhaustTempC}°C Exhaust`,
+      `- **Wall Clearance / Acoustics**: ${s.wallClearanceCm}cm · ${s.fanRpm} RPM · ${s.noiseDb} dBA (Risk: ${s.recircRisk})`,
+    ].join('\n');
+
+    App.copyText(md, '현재 클러스터 설정 스냅샷(Markdown)이 복사되었습니다!');
+  }
+
+  // Global Quick Command Palette (Cmd+K / Ctrl+K)
+  function initCommandPalette() {
+    const modal = document.getElementById('cmdk-modal');
+    const input = document.getElementById('cmdk-input');
+    const listEl = document.getElementById('cmdk-results');
+    const backdrop = document.getElementById('cmdk-backdrop');
+    if (!modal || !input || !listEl) return;
+
+    let selectedIdx = 0;
+    let currentEntries = [];
+
+    function buildEntries(query) {
+      const q = query.trim().toLowerCase();
+      const entries = [];
+
+      // 1. Modules
+      ALL_ITEMS.forEach((m) => {
+        entries.push({
+          group: '모듈 이동',
+          badge: m.badge,
+          title: m.label,
+          sub: m.sub,
+          tone: m.isLab ? 'emerald' : 'cyan',
+          run: () => App.navigateTo(m.id),
+        });
+      });
+
+      // 2. 2026 Squad Presets
+      (App.RECOMMENDED_SQUADS || []).forEach((sq) => {
+        entries.push({
+          group: '2026 추천 스쿼드 적재',
+          badge: 'SQ',
+          title: sq.name,
+          sub: `${sq.badge} — ${sq.desc}`,
+          tone: 'amber',
+          run: () => App.emit('tetris:load-squad', { squadId: sq.id, navigate: true }),
+        });
+      });
+
+      // 3. 2026 Models (add to Memory Tetris)
+      (App.MODEL_CATALOG || []).forEach((m) => {
+        entries.push({
+          group: '2026 모델 테트리스 배치',
+          badge: `${m.gb}G`,
+          title: m.name,
+          sub: `${m.vendor} · ${m.hfId}`,
+          tone: 'cyan',
+          run: () => App.emit('tetris:add-model', { modelId: m.id, navigate: true }),
+        });
+      });
+
+      // 4. Utility Action
+      entries.push({
+        group: '빠른 실행',
+        badge: 'MD',
+        title: '현재 클러스터 설정 스냅샷 복사 (Markdown)',
+        sub: '메모리 배치, sysctl, 열역학, 투자금 요약 리포트 클립보드 복사',
+        tone: 'emerald',
+        run: copyClusterSnapshot,
+      });
+
+      if (!q) return entries.slice(0, 14);
+      return entries.filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          e.sub.toLowerCase().includes(q) ||
+          e.group.toLowerCase().includes(q) ||
+          e.badge.toLowerCase().includes(q)
+      );
+    }
+
+    function renderResults() {
+      currentEntries = buildEntries(input.value);
+      if (selectedIdx >= currentEntries.length) selectedIdx = 0;
+
+      if (currentEntries.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center font-mono text-xs text-slate-500">일치하는 모듈이나 모델이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentEntries
+        .map((e, i) => {
+          const active = i === selectedIdx;
+          return `
+            <button data-cmdk-idx="${i}" class="cmdk-row w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${
+              active ? 'bg-cyan-500/20 border border-cyan-400/50' : 'border border-transparent hover:bg-white/[0.05]'
+            }">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="font-mono text-[10px] font-bold px-2 py-1 rounded-lg bg-black/55 border border-white/10 text-cyan-300 shrink-0">${e.badge}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${e.title}</div>
+                  <div class="font-mono text-[10px] text-slate-400 truncate">${e.sub}</div>
+                </div>
+              </div>
+              <span class="font-mono text-[9.5px] text-slate-500 shrink-0 whitespace-nowrap">${e.group}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.cmdk-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.cmdkIdx);
+          const target = currentEntries[idx];
+          closePalette();
+          if (target) target.run();
+        });
+      });
+    }
+
+    function openPalette() {
+      modal.classList.remove('hidden');
+      input.value = '';
+      selectedIdx = 0;
+      renderResults();
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function closePalette() {
+      modal.classList.add('hidden');
+    }
+
+    input.addEventListener('input', () => {
+      selectedIdx = 0;
+      renderResults();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % Math.max(1, currentEntries.length);
+        renderResults();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + Math.max(1, currentEntries.length)) % Math.max(1, currentEntries.length);
+        renderResults();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = currentEntries[selectedIdx];
+        closePalette();
+        if (target) target.run();
+      } else if (e.key === 'Escape') {
+        closePalette();
+      }
+    });
+
+    backdrop.addEventListener('click', closePalette);
+    document.getElementById('cmdk-open-btn')?.addEventListener('click', openPalette);
+    document.getElementById('cmdk-close-btn')?.addEventListener('click', closePalette);
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openPalette();
+        else closePalette();
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closePalette();
+      }
+    });
+  }
+
   function init() {
-    // Render Left Command Dock
     const dockNav = document.getElementById('dock-nav-groups');
     dockNav.innerHTML = NAV_GROUPS.map(
       (g) => `
@@ -5807,7 +7332,6 @@ window.ClusterApp = window.ClusterApp || {};
       `
     ).join('');
 
-    // Render Compact Horizontal Dock for < lg screens
     const mobileNav = document.getElementById('mobile-dock-bar');
     mobileNav.innerHTML = ALL_ITEMS.map(
       (item) => `
@@ -5818,7 +7342,6 @@ window.ClusterApp = window.ClusterApp || {};
       `
     ).join('');
 
-    // Mount all 9 module panes
     const host = document.getElementById('module-host');
     host.innerHTML = ALL_ITEMS.map(
       (item) => `<section id="pane-${item.id}" class="module-pane" data-module="${item.id}"></section>`
@@ -5831,21 +7354,20 @@ window.ClusterApp = window.ClusterApp || {};
       }
     });
 
-    // Bind Navigation clicks
     document.querySelectorAll('[data-nav-id]').forEach((btn) => {
       btn.addEventListener('click', () => App.navigateTo(btn.dataset.navId));
     });
 
-    // HUD Quick Jumps
     document.getElementById('hud-mem-pill')?.addEventListener('click', () => App.navigateTo('memory-tetris'));
     document.getElementById('hud-th-pill')?.addEventListener('click', () => App.navigateTo('desk-thermal'));
     document.getElementById('hud-capex-pill')?.addEventListener('click', () => App.navigateTo('roi-kepco'));
+    document.getElementById('dock-export-btn')?.addEventListener('click', copyClusterSnapshot);
 
-    // Subscribe to Live HUD updates
+    initCommandPalette();
+
     App.on('hud:update', updateLiveHud);
     updateLiveHud();
 
-    // Support URL hash deep linking or default to 'wiring'
     const initialHash = window.location.hash.replace('#', '');
     const validInitial = ALL_ITEMS.some((x) => x.id === initialHash) ? initialHash : 'wiring';
     App.navigateTo(validInitial);
