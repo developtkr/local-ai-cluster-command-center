@@ -22,6 +22,7 @@ const jsOrder = [
   'modules/ddayBuilder.js',
   'modules/modelArsenal.js',
   'modules/vaultConcurrency.js',
+  'modules/modelShowdown.js',
   'app.js',
 ];
 
@@ -92,7 +93,7 @@ ${css}
       <div id="cmdk-results" class="p-2 max-h-[55vh] overflow-y-auto space-y-1"></div>
       <div class="px-4 py-2 border-t border-white/10 bg-black/40 flex items-center justify-between font-mono text-[10px] text-slate-500">
         <span>↑↓ 이동 · Enter 실행 · ESC 닫기</span>
-        <span>11 Modules · 12 Verified 2026 Models</span>
+        <span>12 Modules · 13 Verified Dec 2026 Models</span>
       </div>
     </div>
   </div>

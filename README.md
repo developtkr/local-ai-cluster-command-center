@@ -5,7 +5,7 @@
 ## Live Demo
 - GitHub Pages: https://developtkr.github.io/local-ai-cluster-command-center/
 
-## Included Modules (11 Interactive Modules + ⌘K Command Palette)
+## Included Modules (12 Interactive Modules + ⌘K Command Palette)
 - **01 물리배선 상상도**: 아이소메트릭 책상 상판/하부 트레이 투시, 후면 포트 배선도, 발열·전력 분석, 케이블 필터, 클릭 인스펙터, 사용자 이미지 비교 뷰어
 - **02 케이블 BOM 리스트**: 체크 가능한 물리배선 쇼핑 리스트 (`localStorage` 저장)
 - **03 3단 트래픽 시뮬레이터**: 5가지 실전 운용 시나리오 실시간 패킷 애니메이션

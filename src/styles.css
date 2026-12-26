@@ -78,10 +78,10 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
-  padding: 6.5px 10px;
-  border-radius: 11px;
+  padding: 5.5px 9px;
+  border-radius: 10px;
   border: 1px solid transparent;
   color: #94a3b8;
   font-size: 12px;

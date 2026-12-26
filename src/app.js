@@ -22,6 +22,7 @@
         { id: 'dday-builder', badge: 'E', label: 'D-Day 부트스트랩 빌더', sub: '4 Scripts + Checklist', isLab: true },
         { id: 'model-arsenal', badge: 'F', label: '2026 모델 아스널', sub: 'GLM-5.3 · DS-V4.1 · Qwen4', isLab: true },
         { id: 'vault-concurrency', badge: 'G', label: 'TB5 볼트 & 동시성 랩', sub: 'Cold Swap · 8-Agents', isLab: true },
+        { id: 'model-showdown', badge: 'H', label: '성능 & 비교 아레나', sub: '6-Axis · Pareto · Engram', isLab: true },
       ],
     },
   ];
