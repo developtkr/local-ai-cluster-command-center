@@ -86,7 +86,7 @@ ${css}
     <div class="relative z-10 w-full max-w-xl glass-panel rounded-2xl border border-cyan-400/40 shadow-2xl overflow-hidden">
       <div class="flex items-center gap-2.5 px-4 py-3 border-b border-white/10 bg-black/40">
         <span class="font-mono text-xs text-cyan-400 font-bold">⌘K</span>
-        <input id="cmdk-input" type="text" placeholder="모듈 이동, 2026 모델 배치(Qwen3.5, GLM-4.7, DeepSeek...), 스쿼드 검색..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 outline-none" />
+        <input id="cmdk-input" type="text" placeholder="모듈 이동, 2026.12 모델 배치(GLM-5.3, DeepSeek-V4.1, Qwen4, Qwen3.8...), 스쿼드 검색..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 outline-none" />
         <button id="cmdk-close-btn" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[10px] text-slate-300 cursor-pointer">ESC</button>
       </div>
       <div id="cmdk-results" class="p-2 max-h-[55vh] overflow-y-auto space-y-1"></div>

@@ -23,15 +23,15 @@
 
   App.modules['vault-concurrency'] = {
     render(container) {
-      // Part 1 State: TB5 Model Vault
+      // Part 1 State: TB5 Model Vault (uses true diskGb including Engram/PLE tables!)
       let ssdTB = 4; // 2 | 4 | 8 TB
-      let vaultIds = ['qwen35-122b', 'qwen3-coder-next', 'minimax-m25', 'glm-47-4bit', 'qwen3-vl-235b', 'flux2-dev', 'qwen-image-21', 'qwen3-rag-stack'];
+      let vaultIds = ['glm-53-flash', 'deepseek-v41-flash', 'qwen38-flash-next', 'qwen4-35b-a3b', 'qwen3-coder-next', 'flux2-dev', 'qwen-image-21', 'qwen3-rag-stack'];
       let extraAssetsGB = 180; // ComfyUI LoRAs, ControlNets, Datasets
-      let loadModelId = 'glm-47-4bit';
+      let loadModelId = 'deepseek-v41-flash';
       let raceAnimId = null;
 
       // Part 2 State: Multi-Agent Concurrency
-      let concModelId = 'qwen35-122b';
+      let concModelId = 'qwen38-flash-next';
       let agentCount = 4;
       let agentCtxK = 32;
       let agentKvPrec = 'q8';
@@ -229,7 +229,7 @@
       function renderVault() {
         const capGB = ssdTB * 1000;
         const selectedModels = vaultIds.map((id) => App.MODEL_CATALOG.find((m) => m.id === id)).filter(Boolean);
-        const modelsGB = selectedModels.reduce((s, m) => s + m.gb, 0);
+        const modelsGB = selectedModels.reduce((s, m) => s + (m.diskGb || m.gb), 0);
         const totalGB = modelsGB + extraAssetsGB;
         const freeGB = capGB - totalGB;
 
@@ -241,7 +241,7 @@
 
         const denom = Math.max(capGB, totalGB);
         const segs = [
-          ...selectedModels.map((m) => ({ gb: m.gb, color: m.color, label: m.short })),
+          ...selectedModels.map((m) => ({ gb: m.diskGb || m.gb, color: m.color, label: m.short })),
           ...(extraAssetsGB > 0 ? [{ gb: extraAssetsGB, color: '#64748b', label: 'Assets' }] : []),
         ];
         container.querySelector('#vc-ssd-bar').innerHTML = segs
@@ -262,7 +262,7 @@
                 <span class="w-2 h-2 rounded-sm shrink-0" style="background:${m.color}"></span>
                 <span class="text-xs font-semibold truncate">${m.short}</span>
               </span>
-              <span class="font-mono text-[11px] font-bold tabular-nums shrink-0 ${on ? 'text-amber-300' : 'text-slate-500'}">${m.gb}G</span>
+              <span class="font-mono text-[11px] font-bold tabular-nums shrink-0 ${on ? 'text-amber-300' : 'text-slate-500'}">${m.diskGb || m.gb}G</span>
             </button>
           `;
         }).join('');

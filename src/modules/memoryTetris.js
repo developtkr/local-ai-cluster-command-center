@@ -14,7 +14,7 @@
   App.modules['memory-tetris'] = {
     render(container) {
       let catalog = [...App.MODEL_CATALOG];
-      let activeIds = [...(App.state.activeModelIds || ['qwen35-122b', 'qwen3-coder-next', 'qwen-image-21', 'qwen3-rag-stack'])];
+      let activeIds = [...(App.state.activeModelIds || ['qwen38-flash-next', 'qwen4-35b-a3b', 'qwen-image-21', 'qwen3-rag-stack'])];
       let wiredLimitGB = App.state.wiredLimitGB || 224;
       let osReserveGB = App.state.osReserveGB || 18;
       let contextIdx = 2; // 32K
@@ -501,8 +501,8 @@
             kvCacheGB: kvGB,
             estimatedTps: primaryLlm ? Number(estTps.toFixed(1)) : 112.4,
             memoryStatus: status,
-            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3.5-122B-A10B (MoE 4-bit)',
-            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3.5-122B-A10B-4bit',
+            primaryModelName: primaryLlm ? primaryLlm.name : 'Qwen3.8-Flash-Next (177B-A6B · oQ5e/Q6)',
+            primaryModelHfId: primaryLlm ? primaryLlm.hfId : 'mlx-community/Qwen3.8-Flash-Next-6bit',
             activeModelIds: [...activeIds],
             hasSubImageModel: activeModels.some((m) => m.type === 'image'),
             contextK: ctxK,

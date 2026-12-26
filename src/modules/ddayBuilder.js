@@ -4,7 +4,7 @@
 (function (App) {
   const STACK_DEFS = {
     m5: [
-      { id: 'mlx', name: 'MLX Server (mlx-lm / mlx-vlm)', svgLabel: 'MLX Server (LM/VLM)', port: ':8080', desc: 'Apple Silicon 네이티브 초고속 추론 API', defaultOn: true },
+      { id: 'mlx', name: 'oMLX / MLX Server (Engram · MTP · :8080)', svgLabel: 'oMLX / MLX Server', port: ':8080', desc: 'DeepSeek-V4.1 Engram SSD 오프로드 + Qwen4/GLM-5.3 고속 추론', defaultOn: true },
       { id: 'llamacpp', name: 'llama.cpp Server (GGUF)', svgLabel: 'llama.cpp GGUF', port: ':8081', desc: 'GGUF 양자화 모델 병행/백업 런타임', defaultOn: false },
       { id: 'comfyui', name: 'ComfyUI (FLUX.2 / Qwen-Image-2.1)', svgLabel: 'ComfyUI (MPS)', port: ':8188', desc: 'FLUX.2 · Qwen-Image-2.1 GGUF 서브 이미지 서버', defaultOn: true },
       { id: 'wired', name: 'iogpu.wired_limit_mb 영구 튜닝', svgLabel: 'wired_limit LaunchD', port: 'sysctl', desc: 'LaunchDaemon으로 부팅 시 GPU 상한 자동 해금', defaultOn: true },
@@ -21,7 +21,7 @@
     m4: [
       { id: 'tsClient', name: 'Tailscale Client + MagicDNS', svgLabel: 'Tailscale Client', port: 'Tailnet', desc: '외출 시 자동 암호화 터널링 (m1-gw.tailnet)', defaultOn: true },
       { id: 'ideEnv', name: 'OpenAI 호환 환경변수 & IDE 연동', svgLabel: 'IDE / OpenAI SDK', port: 'SDK', desc: 'Cursor / Claude Code / Python SDK 엔드포인트', defaultOn: true },
-      { id: 'offline', name: 'MLX / Ollama 오프라인 비상 (Gemma-4 / Qwen3.5)', svgLabel: 'Offline MoE 4-bit', port: ':11434', desc: '비행기·단절 시 24GB 자체 Gemma-4-26B-A4B (42 tok/s)', defaultOn: true },
+      { id: 'offline', name: 'oMLX / MLX 오프라인 비상 (Qwen4-35B / Qwen3.8-27B)', svgLabel: 'Offline Qwen4/3.8', port: ':11434', desc: '비행기·단절 시 M4 24GB 자체 Qwen4-35B-A3B (46 tok/s)', defaultOn: true },
     ],
   };
 
@@ -158,10 +158,11 @@
       function generateScripts() {
         const wiredGB = App.state.wiredLimitGB || 224;
         const wiredMB = wiredGB * 1024;
-        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3.5-122B-A10B-4bit';
+        const hfModel = App.state.primaryModelHfId || 'mlx-community/Qwen3.8-Flash-Next-6bit';
         const m5Ip = '192.168.0.50';
         const m1Host = enabled.tsClient && enabled.tsRouter ? 'm1-gw.tailnet' : '192.168.0.10';
         const hasCoderActive = (App.state.activeModelIds || []).includes('qwen3-coder-next');
+        const isDeepSeekV41 = (App.state.activeModelIds || []).includes('deepseek-v41-flash');
 
         // 1. setup_m5_ultra.sh
         const m5Lines = [
@@ -233,15 +234,19 @@
         if (enabled.mlx) {
           m5Lines.push(
             '',
-            '# 4. MLX Inference Server (mlx-lm & mlx-vlm on :8080)',
+            '# 4. oMLX & MLX Inference Server (Supports DeepSeek-V4.1 Engram SSD Offload, Qwen4 PLE/MTP, GLM-5.3)',
             'mkdir -p "$HOME/ai-stack/mlx"',
             'if [ ! -d "$HOME/ai-stack/mlx/.venv" ]; then',
             '  uv venv "$HOME/ai-stack/mlx/.venv" --python 3.12',
             'fi',
-            'uv pip install --python "$HOME/ai-stack/mlx/.venv/bin/python" -U mlx-lm mlx-vlm',
-            `log "Ready! Start MLX server on :8080 with model: ${hfModel}"`,
-            `# Run command:`,
-            `# $HOME/ai-stack/mlx/.venv/bin/mlx_lm.server --model "${hfModel}" --host 0.0.0.0 --port 8080`
+            'uv pip install --python "$HOME/ai-stack/mlx/.venv/bin/python" -U mlx-lm mlx-vlm omlx',
+            `log "Ready! Active model from Memory Tetris: ${hfModel}"`,
+            isDeepSeekV41
+              ? '# DeepSeek-V4.1-Flash (oQ2.5h + Engram SSD Offload + DSpark MTP) via oMLX:'
+              : '# Standard MLX / oMLX server launch command:',
+            isDeepSeekV41
+              ? '# omlx serve --model "Jundot/DeepSeek-V4.1-Flash-1214-oQ2.5h-ngram-mtp" --engram-ssd-offload --ced-prefill --host 0.0.0.0 --port 8080'
+              : `# $HOME/ai-stack/mlx/.venv/bin/mlx_lm.server --model "${hfModel}" --host 0.0.0.0 --port 8080`
           );
         }
 
@@ -462,18 +467,15 @@
         }
         if (enabled.offline) {
           m4Lines.push(
-            '# 3. Offline / Airplane Emergency Fallback (M4 24GB — 2026 MoE 4-bit @ 40+ tok/s)',
-            '# Option A: MLX Native (Recommended — fastest on M4 120 GB/s)',
+            '# 3. Offline / Airplane Emergency Fallback (M4 24GB — Dec 2026 Picks)',
+            '# Option A: oMLX / MLX Native (Fastest on M4 120 GB/s)',
             'command -v uv >/dev/null 2>&1 || brew install uv',
             'uv tool install mlx-lm || true',
-            '# Start offline server with Gemma-4-26B-A4B (16GB, ~42 tok/s) or Qwen3.5-35B-A3B (19GB, ~48 tok/s):',
-            '# mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit --port 11434',
-            '',
-            '# Option B: Ollama Fallback',
-            'command -v ollama >/dev/null 2>&1 || brew install ollama',
-            'brew services start ollama',
-            'ollama pull qwen3.5:9b',
-            'echo "[M4] Offline fallback ready at http://127.0.0.1:11434/v1"'
+            '# Dec 2026 Top Picks for 24GB M4 MacBook:',
+            '#   1) Qwen4-35B-A3B (oQ4e + PLE offload, 1M ctx, ~46 tok/s): omlx serve --model mlx-community/Qwen4-35B-A3B-oQ4e-mtp --port 11434',
+            '#   2) Qwen3.8-27B Dense 4-bit (17GB, Text/Img/Vid):          mlx_lm.server --model mlx-community/Qwen3.8-27B-4bit --port 11434',
+            '#   3) Gemma-4-26B-A4B MoE 4-bit (16GB, ~42 tok/s):           mlx_lm.server --model mlx-community/gemma-4-26b-a4b-it-4bit --port 11434',
+            'echo "[M4] Offline fallback commands ready on :11434"'
           );
         }
 

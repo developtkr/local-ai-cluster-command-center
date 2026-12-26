@@ -34,7 +34,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs text-emerald-400 uppercase tracking-widest">MODULE F // 2026 Open-Weight Model Arsenal</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300">UPDATED 2026</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300">UPDATED DEC 2026</span>
               </div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">2026 최신 로컬 모델 아스널 & 256GB 호환성 매트릭스</h2>
               <p class="text-sm text-slate-400 mt-1">Apple Silicon MLX(<code class="text-cyan-300">mlx-community</code>) 기준 256GB M5 Ultra(1,228 GB/s)와 24GB M4 맥북에 최적화된 최신 오픈웨이트 모델 추천 리스트입니다.</p>
@@ -212,6 +212,10 @@
                 const cmd =
                   m.type === 'image'
                     ? `# ComfyUI MPS GGUF checkpoint: ${m.hfId}\npython main.py --listen 0.0.0.0 --port 8188 --highvram`
+                    : m.id === 'deepseek-v41-flash'
+                    ? `omlx serve --model ${m.hfId} --engram-ssd-offload --ced-prefill --host 0.0.0.0 --port 8080`
+                    : m.id === 'glm-53-flash' || m.id === 'qwen4-35b-a3b'
+                    ? `omlx serve --model ${m.hfId} --host 0.0.0.0 --port 8080`
                     : `mlx_lm.server --model ${m.hfId} --host 0.0.0.0 --port 8080`;
 
                 return `
